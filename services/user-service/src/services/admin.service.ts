@@ -1,5 +1,7 @@
 import { inject, injectable } from "tsyringe";
 import { IUserRepo } from "@/interfaces/user.interface";
+import { IHashService } from "@/interfaces/hash.interface";
+import { SignupDTO } from "@/validators/auth.validator";
 import { IAdminService } from "@/interfaces/admin.interface";
 import { toAdminUserResponse } from "@/mappers/admin.mapper";
 import AppError from "@/utils/AppError";
@@ -7,7 +9,27 @@ import { StatusCode } from "@/utils/StatusEnum";
 
 @injectable()
 export class AdminService implements IAdminService {
-    constructor(@inject("IUserRepo") private readonly repo: IUserRepo) {}
+    constructor(
+        @inject("IUserRepo") private readonly repo: IUserRepo,
+        @inject("IHashService") private readonly hasher: IHashService,
+    ) {}
+
+    public async create(dto: SignupDTO) {
+        const email = dto.email.trim().toLowerCase();
+        if (await this.repo.getUserByEmail(email)) {
+            throw new AppError(StatusCode.Conflict, "The user already exists");
+        }
+        const password = await this.hasher.hash(dto.password);
+        const user = await this.repo.createUser({
+            displayName: dto.name.trim(),
+            email,
+            password,
+            role: "admin",
+            tier: "free",
+            avatarUrl: null,
+        });
+        return toAdminUserResponse(user);
+    }
 
     public async list(limit: number, offset: number) {
         const users = await this.repo.listUsers(limit, offset);
