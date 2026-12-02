@@ -1,6 +1,8 @@
-import { pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, integer, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 export interface IUser {
+    isBlocked?: boolean,
+    tokenVersion?: number,
     id?: string,
     displayName: string,
     email: string,
@@ -17,6 +19,8 @@ export const tierEnum = pgEnum("user_tier", ["free", "paid"])
 
 export const users = pgTable("users", {
     id: uuid("id").primaryKey().defaultRandom(),
+    isBlocked: boolean("is_blocked").notNull().default(false),
+    tokenVersion: integer("token_version").notNull().default(0),
     email: text("email").notNull().unique(),
     password: text("password").notNull(),
     displayName: text("display_name").notNull(),

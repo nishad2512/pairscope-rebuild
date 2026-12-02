@@ -8,6 +8,20 @@
       "when": 1796227427738,
       "tag": "0000_soft_miek",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796228888339,
+      "tag": "0001_curious_alice",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796228909679,
+      "tag": "0002_jazzy_eternity",
+      "breakpoints": true
     }
   ]
 }

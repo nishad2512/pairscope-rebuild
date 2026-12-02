@@ -17,6 +17,8 @@ export interface IRefreshRepository {
 export interface AccessPayload {
     userId: string;
     role?: string;
+    tokenVersion?: number;
+    jti?: string;
     iat?: number;
     exp?: number;
 }
@@ -30,13 +32,14 @@ export interface IGuestTokenService {
 }
 
 export interface ITokenService extends IGuestTokenService {
-    generateAccessToken(userId: string, role: string): string;
-    generateRefreshToken(userId: string, tokenId: string): Promise<string>;
+    generateAccessToken(userId: string, role: string, tokenVersion?: number): string;
+    generateRefreshToken(userId: string, tokenId: string, tokenVersion?: number): Promise<string>;
     verifyAccessToken(token: string): AccessPayload;
     verifyRefreshToken(token: string): Promise<RefreshPayload>;
     revokeRefreshToken(token: string): Promise<void>;
     rotateRefreshToken(
         currentTokenId: string,
         newTokenId: string,
+        tokenVersion?: number,
     ): Promise<string>;
 }

@@ -50,12 +50,12 @@ app.use(
     }),
 );
 
-app.use("/api/user", verifyUser, requireRegister);
+app.use(["/api/user", "/api/admin"], verifyUser, requireRegister);
 
 app.use(
     createProxyMiddleware({
         target: userServiceUrl,
-        pathFilter: "/api/user/**",
+        pathFilter: ["/api/user/**", "/api/admin/**"],
         changeOrigin: true,
         pathRewrite: { "^/api": "" },
         proxyTimeout: 10_000,

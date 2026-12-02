@@ -7,6 +7,7 @@ import {
 import * as jwt from "jsonwebtoken";
 import { IHashService } from "@/interfaces/hash.interface";
 import AppError from "@/utils/AppError";
+import { randomUUID } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import { StatusCode } from "@/utils/StatusEnum";
 
@@ -27,15 +28,15 @@ export class TokenService implements ITokenService {
         );
     }
 
-    public generateAccessToken(userId: string, role: string) {
-        return jwt.sign({ userId, role }, process.env.ACCESS_SECRET!, {
+    public generateAccessToken(userId: string, role: string, tokenVersion = 0) {
+        return jwt.sign({ userId, role, tokenVersion, jti: randomUUID() }, process.env.ACCESS_SECRET!, {
             expiresIn: "15m",
         });
     }
 
-    public async generateRefreshToken(userId: string, currentTokenId: string) {
+    public async generateRefreshToken(userId: string, currentTokenId: string, tokenVersion = 0) {
         const token = jwt.sign(
-            { userId, currentTokenId },
+            { userId, currentTokenId, tokenVersion },
             process.env.REFRESH_SECRET!,
             {
                 expiresIn: "30d",
@@ -60,6 +61,7 @@ export class TokenService implements ITokenService {
     public async rotateRefreshToken(
         currentTokenId: string,
         newTokenId: string,
+        tokenVersion = 0,
     ) {
         const tokenFamily = await this.repo.findByTokenId(currentTokenId);
         if (!tokenFamily) {
@@ -67,7 +69,7 @@ export class TokenService implements ITokenService {
         }
 
         const token = jwt.sign(
-            { userId: tokenFamily.userId, currentTokenId: newTokenId },
+            { userId: tokenFamily.userId, currentTokenId: newTokenId, tokenVersion },
             process.env.REFRESH_SECRET!,
             {
                 expiresIn: "30d",
@@ -101,7 +103,7 @@ export class TokenService implements ITokenService {
         ) as jwt.JwtPayload;
 
         const family = await this.repo.findByTokenId(payload.currentTokenId);
-        if (family) {
+        if (family && family.expiresAt > new Date()) {
             const isMatch = await this.hasher.compare(
                 token,
                 family.currentTokenHash,

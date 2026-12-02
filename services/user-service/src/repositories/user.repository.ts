@@ -8,6 +8,11 @@ import { StatusCode } from "@/utils/StatusEnum";
 
 @injectable()
 export class UserRepository implements IUserRepo {
+    async listUsers(limit: number, offset: number) {
+        const rows = await db.select().from(users).orderBy(users.createdAt, users.id).limit(limit).offset(offset);
+        return rows;
+    }
+
     async createUser(user: IUser): Promise<IUser> {
         const [newUser] = await db.insert(users).values(user).returning();
         if (!newUser) {

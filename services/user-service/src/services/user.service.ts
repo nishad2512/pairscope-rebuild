@@ -26,14 +26,17 @@ export class UserService implements IUserService, IUserLookupService {
     ) {}
 
     private async issueTokens(user: IUser) {
+        if (user.isBlocked) throw new AppError(StatusCode.Forbidden, "Account is blocked");
         const accessToken = this.tokenServ.generateAccessToken(
             user.id!,
             user.role as string,
+            user.tokenVersion ?? 0,
         );
 
         const refreshToken = await this.tokenServ.generateRefreshToken(
             user.id!,
             randomUUID(),
+            user.tokenVersion ?? 0,
         );
 
         return { accessToken, refreshToken };
@@ -96,17 +99,20 @@ export class UserService implements IUserService, IUserLookupService {
         const payload = await this.tokenServ.verifyRefreshToken(token);
 
         const user = await this.repo.getUserById(payload.userId);
-        if (!user) {
+        if (!user || payload.tokenVersion !== user.tokenVersion) {
             throw new AppError(StatusCode.Unauthorized, "Invalid credentials");
         }
 
+        if (user.isBlocked) throw new AppError(StatusCode.Forbidden, "Account is blocked");
         const accessToken = this.tokenServ.generateAccessToken(
             user.id!,
             user.role as string,
+            user.tokenVersion ?? 0,
         );
         const refreshToken = await this.tokenServ.rotateRefreshToken(
             payload.currentTokenId,
             randomUUID(),
+            user.tokenVersion ?? 0,
         );
 
         return { accessToken, refreshToken };

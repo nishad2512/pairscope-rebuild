@@ -11,6 +11,7 @@ import { existsSync } from "node:fs";
 import { container } from "tsyringe";
 import { GrpcController } from "./controllers/grpc.controller";
 import authRoutes from "./routes/auth.routes";
+import adminRoutes from "./routes/admin.routes";
 import userRoutes from "./routes/user.routes";
 
 const app = express();
@@ -39,6 +40,7 @@ app.use(cookieParser());
 
 app.use("/auth", authRoutes);
 app.use("/user", userRoutes);
+app.use("/admin", adminRoutes);
 
 app.use((_req, res) =>
     res
