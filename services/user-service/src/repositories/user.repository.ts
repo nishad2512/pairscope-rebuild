@@ -1,4 +1,5 @@
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { refresh } from "@/models/refresh.model";
 import { db } from "../config/db";
 import { IUserRepo } from "../interfaces/user.interface";
 import { IUser, users } from "../models/user.model";
@@ -8,8 +9,35 @@ import { StatusCode } from "@/utils/StatusEnum";
 
 @injectable()
 export class UserRepository implements IUserRepo {
+    async revokeUserSessions(
+        id: string,
+        isBlocked?: boolean,
+    ): Promise<IUser | null> {
+        return db.transaction(async (tx) => {
+            const [user] = await tx
+                .update(users)
+                .set({
+                    tokenVersion: sql`${users.tokenVersion} + 1`,
+                    ...(isBlocked === undefined ? {} : { isBlocked }),
+                })
+                .where(and(eq(users.id, id), eq(users.role, "user")))
+                .returning();
+            if (!user) return null;
+            await tx
+                .update(refresh)
+                .set({ revokedAt: new Date() })
+                .where(eq(refresh.userId, id));
+            return user;
+        });
+    }
+
     async listUsers(limit: number, offset: number) {
-        const rows = await db.select().from(users).orderBy(users.createdAt, users.id).limit(limit).offset(offset);
+        const rows = await db
+            .select()
+            .from(users)
+            .orderBy(users.createdAt, users.id)
+            .limit(limit)
+            .offset(offset);
         return rows;
     }
 

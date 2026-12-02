@@ -26,7 +26,8 @@ export class UserService implements IUserService, IUserLookupService {
     ) {}
 
     private async issueTokens(user: IUser) {
-        if (user.isBlocked) throw new AppError(StatusCode.Forbidden, "Account is blocked");
+        if (user.isBlocked)
+            throw new AppError(StatusCode.Forbidden, "Account is blocked");
         const accessToken = this.tokenServ.generateAccessToken(
             user.id!,
             user.role as string,
@@ -103,7 +104,8 @@ export class UserService implements IUserService, IUserLookupService {
             throw new AppError(StatusCode.Unauthorized, "Invalid credentials");
         }
 
-        if (user.isBlocked) throw new AppError(StatusCode.Forbidden, "Account is blocked");
+        if (user.isBlocked)
+            throw new AppError(StatusCode.Forbidden, "Account is blocked");
         const accessToken = this.tokenServ.generateAccessToken(
             user.id!,
             user.role as string,
@@ -118,8 +120,33 @@ export class UserService implements IUserService, IUserLookupService {
         return { accessToken, refreshToken };
     }
 
-    public async logout(token: string) {
-        await this.tokenServ.revokeRefreshToken(token);
+    public async logout(accessToken: string, refreshToken?: string) {
+        const user = this.tokenServ.verifyAccessToken(accessToken);
+        if (refreshToken) {
+            let payload;
+            try {
+                payload = await this.tokenServ.verifyRefreshToken(refreshToken);
+            } catch (error) {
+                if (
+                    !(error instanceof AppError) &&
+                    ![
+                        "JsonWebTokenError",
+                        "TokenExpiredError",
+                        "NotBeforeError",
+                    ].includes((error as Error).name)
+                ) {
+                    throw error;
+                }
+            }
+            if (payload && payload.userId !== user.userId) {
+                throw new AppError(
+                    StatusCode.Forbidden,
+                    "Refresh token belongs to another user",
+                );
+            }
+            if (payload) await this.tokenServ.revokeRefreshToken(refreshToken);
+        }
+        await this.tokenServ.revokeAccessToken(accessToken);
     }
 
     public async me(userId: string) {

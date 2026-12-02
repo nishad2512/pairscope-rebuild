@@ -32,9 +32,19 @@ export interface IGuestTokenService {
 }
 
 export interface ITokenService extends IGuestTokenService {
-    generateAccessToken(userId: string, role: string, tokenVersion?: number): string;
-    generateRefreshToken(userId: string, tokenId: string, tokenVersion?: number): Promise<string>;
+    generateAccessToken(
+        userId: string,
+        role: string,
+        tokenVersion?: number,
+    ): string;
+    generateRefreshToken(
+        userId: string,
+        tokenId: string,
+        tokenVersion?: number,
+    ): Promise<string>;
     verifyAccessToken(token: string): AccessPayload;
+    authenticateAccessToken(token: string): Promise<AccessPayload>;
+    revokeAccessToken(token: string): Promise<void>;
     verifyRefreshToken(token: string): Promise<RefreshPayload>;
     revokeRefreshToken(token: string): Promise<void>;
     rotateRefreshToken(

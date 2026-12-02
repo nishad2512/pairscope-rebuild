@@ -1,3 +1,7 @@
+import { IBlacklistRepository } from "@/interfaces/blacklist.interface";
+import { BlacklistRepository } from "@/repositories/blacklist.repository";
+import { IAdminService } from "@/interfaces/admin.interface";
+import { AdminService } from "@/services/admin.service";
 import { HashService } from "@/services/hash.service";
 import { IHashService } from "@/interfaces/hash.interface";
 import { container } from "tsyringe";
@@ -16,6 +20,11 @@ import { TokenService } from "@/services/token.service";
 import { UserService } from "@/services/user.service";
 import { AuthController } from "@/controllers/auth.controller";
 
+container.registerSingleton<IBlacklistRepository>(
+    "IBlacklistRepository",
+    BlacklistRepository,
+);
+container.registerSingleton<IAdminService>("IAdminService", AdminService);
 container.registerSingleton<IUserRepo>("IUserRepo", UserRepository);
 container.registerSingleton<IRefreshRepository>(
     "IRefreshRepository",

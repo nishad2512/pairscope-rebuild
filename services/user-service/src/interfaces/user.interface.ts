@@ -2,6 +2,8 @@ import type { LoginDTO, SignupDTO } from "@/validators/auth.validator";
 import { IUser } from "../models/user.model";
 
 export interface IUserRepo {
+    listUsers(limit: number, offset: number): Promise<IUser[]>;
+    revokeUserSessions(id: string, isBlocked?: boolean): Promise<IUser | null>;
     createUser(user: IUser): Promise<IUser>;
     getUserByEmail(email: string): Promise<IUser | null>;
     getUsersByIds(
@@ -39,7 +41,7 @@ export interface IUserService {
     refresh(
         token: string,
     ): Promise<{ accessToken: string; refreshToken: string }>;
-    logout(token: string): Promise<void>;
+    logout(accessToken: string, refreshToken?: string): Promise<void>;
     me(userId: string): Promise<PublicUser>;
 }
 export interface IUserLookupService {

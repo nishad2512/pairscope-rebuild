@@ -7,7 +7,9 @@ import {
 import * as jwt from "jsonwebtoken";
 import { IHashService } from "@/interfaces/hash.interface";
 import AppError from "@/utils/AppError";
-import { randomUUID } from "node:crypto";
+import { IBlacklistRepository } from "@/interfaces/blacklist.interface";
+import { IUserRepo } from "@/interfaces/user.interface";
+import { createHash, randomUUID } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import { StatusCode } from "@/utils/StatusEnum";
 
@@ -16,6 +18,9 @@ export class TokenService implements ITokenService {
     constructor(
         @inject("IRefreshRepository") private readonly repo: IRefreshRepository,
         @inject("IHashService") private readonly hasher: IHashService,
+        @inject("IBlacklistRepository")
+        private readonly blacklistRepo: IBlacklistRepository,
+        @inject("IUserRepo") private readonly userRepo: IUserRepo,
     ) {}
 
     public generateGuestToken(partId: string, sessionId: string, role: string) {
@@ -29,12 +34,20 @@ export class TokenService implements ITokenService {
     }
 
     public generateAccessToken(userId: string, role: string, tokenVersion = 0) {
-        return jwt.sign({ userId, role, tokenVersion, jti: randomUUID() }, process.env.ACCESS_SECRET!, {
-            expiresIn: "15m",
-        });
+        return jwt.sign(
+            { userId, role, tokenVersion, jti: randomUUID() },
+            process.env.ACCESS_SECRET!,
+            {
+                expiresIn: "15m",
+            },
+        );
     }
 
-    public async generateRefreshToken(userId: string, currentTokenId: string, tokenVersion = 0) {
+    public async generateRefreshToken(
+        userId: string,
+        currentTokenId: string,
+        tokenVersion = 0,
+    ) {
         const token = jwt.sign(
             { userId, currentTokenId, tokenVersion },
             process.env.REFRESH_SECRET!,
@@ -69,7 +82,11 @@ export class TokenService implements ITokenService {
         }
 
         const token = jwt.sign(
-            { userId: tokenFamily.userId, currentTokenId: newTokenId, tokenVersion },
+            {
+                userId: tokenFamily.userId,
+                currentTokenId: newTokenId,
+                tokenVersion,
+            },
             process.env.REFRESH_SECRET!,
             {
                 expiresIn: "30d",
@@ -90,6 +107,47 @@ export class TokenService implements ITokenService {
         await this.repo.updateById(tokenFamily.id!, data);
 
         return token;
+    }
+
+    private tokenHash(token: string) {
+        return createHash("sha256").update(token).digest("hex");
+    }
+
+    public async authenticateAccessToken(
+        token: string,
+    ): Promise<AccessPayload> {
+        const payload = this.verifyAccessToken(token);
+        if (!payload.userId || !payload.jti || !Number.isFinite(payload.exp)) {
+            throw new AppError(StatusCode.Unauthorized, "Invalid access token");
+        }
+        if (await this.blacklistRepo.isBlacklisted(this.tokenHash(token))) {
+            throw new AppError(
+                StatusCode.Unauthorized,
+                "Token has been revoked",
+            );
+        }
+        const user = await this.userRepo.getUserById(payload.userId);
+        if (!user || user.tokenVersion !== payload.tokenVersion) {
+            throw new AppError(
+                StatusCode.Unauthorized,
+                "Token has been revoked",
+            );
+        }
+        if (user.isBlocked) {
+            throw new AppError(StatusCode.Forbidden, "Account is blocked");
+        }
+        return { ...payload, role: user.role ?? "user" };
+    }
+
+    public async revokeAccessToken(token: string): Promise<void> {
+        const payload = this.verifyAccessToken(token);
+        if (!Number.isFinite(payload.exp)) {
+            throw new AppError(StatusCode.Unauthorized, "Invalid access token");
+        }
+        await this.blacklistRepo.blacklist(
+            this.tokenHash(token),
+            new Date(payload.exp! * 1000),
+        );
     }
 
     public verifyAccessToken(token: string): AccessPayload {
