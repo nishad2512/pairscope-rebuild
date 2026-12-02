@@ -1,46 +1,80 @@
 services:
-  postgres:
-    image: postgres:15.3
-    container_name: postgres
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:?Run Compose through doppler run}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run Compose through doppler run}
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
+    postgres:
+        image: postgres:15.3
+        networks: [backend]
+        container_name: postgres
+        environment:
+            POSTGRES_USER: ${POSTGRES_USER:?Run Compose through doppler run}
+            POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run Compose through doppler run}
+        ports:
+            - "5432:5432"
+        volumes:
+            - postgres_data:/var/lib/postgresql/data
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
 
-  api-gateway:
-    build:
-      context: .
-      dockerfile: ./services/api-gateway/Dockerfile
-    container_name: api-gateway
-    environment:
-      USER_SERVICE_URL: http://user-service:3001
-      ACCESS_SECRET: ${ACCESS_SECRET:?Run Compose through doppler run}
-    ports:
-      - "3000:3000"
+    redis:
+        image: redis:7-alpine
+        command:
+            [
+                "redis-server",
+                "--appendonly",
+                "yes",
+                "--appendfsync",
+                "always",
+                "--maxmemory-policy",
+                "noeviction",
+            ]
+        volumes:
+            - redis_data:/data
+        healthcheck:
+            test: ["CMD", "redis-cli", "ping"]
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        networks: [backend]
 
-  user-service:
-    build:
-      context: .
-      dockerfile: ./services/user-service/Dockerfile
-    container_name: user-service
-    environment:
-      USER_DB_URL: ${DATABASE_URL:?DATABASE_URL must be set in Doppler}
-      ACCESS_SECRET: ${ACCESS_SECRET:?Run Compose through doppler run}
-      REFRESH_SECRET: ${REFRESH_SECRET:?Run Compose through doppler run}
-    ports:
-      - "3001:3001"
-      - "50051:50051"
-    depends_on:
-      postgres:
-        condition: service_healthy
+    api-gateway:
+        build:
+            context: .
+            dockerfile: ./services/api-gateway/Dockerfile
+        container_name: api-gateway
+        environment:
+            REDIS_URL: redis://redis:6379
+            USER_SERVICE_URL: http://user-service:3001
+            ACCESS_SECRET: ${ACCESS_SECRET:?Run Compose through doppler run}
+        ports:
+            - "3000:3000"
+        networks: [default, backend]
+        depends_on:
+            redis:
+                condition: service_healthy
+
+    user-service:
+        build:
+            context: .
+            dockerfile: ./services/user-service/Dockerfile
+        container_name: user-service
+        environment:
+            REDIS_URL: redis://redis:6379
+            USER_DB_URL: ${DATABASE_URL:?DATABASE_URL must be set in Doppler}
+            ACCESS_SECRET: ${ACCESS_SECRET:?Run Compose through doppler run}
+            REFRESH_SECRET: ${REFRESH_SECRET:?Run Compose through doppler run}
+        expose: ["3001", "50051"]
+        networks: [backend]
+        depends_on:
+            redis:
+                condition: service_healthy
+            postgres:
+                condition: service_healthy
+
+networks:
+    backend:
+        internal: true
 
 volumes:
-  postgres_data:
+    redis_data:
+    postgres_data:
