@@ -1,5 +1,6 @@
 import { inject, injectable } from "tsyringe";
 import { IUserRepo } from "@/interfaces/user.interface";
+import { IBlacklistRepository } from "@/interfaces/blacklist.interface";
 import { IHashService } from "@/interfaces/hash.interface";
 import { SignupDTO } from "@/validators/auth.validator";
 import { IAdminService } from "@/interfaces/admin.interface";
@@ -12,6 +13,8 @@ export class AdminService implements IAdminService {
     constructor(
         @inject("IUserRepo") private readonly repo: IUserRepo,
         @inject("IHashService") private readonly hasher: IHashService,
+        @inject("IBlacklistRepository")
+        private readonly blacklistRepo: IBlacklistRepository,
     ) {}
 
     public async create(dto: SignupDTO) {
@@ -45,6 +48,14 @@ export class AdminService implements IAdminService {
     }
 
     public async revoke(id: string, isBlocked?: boolean) {
+        const target = await this.repo.getUserById(id);
+        if (!target) throw new AppError(StatusCode.NotFound, "User not found");
+        if (target.role !== "user")
+            throw new AppError(
+                StatusCode.Forbidden,
+                "Administrator accounts cannot be modified through this endpoint",
+            );
+        await this.blacklistRepo.beginRevocation(id);
         const user = await this.repo.revokeUserSessions(id, isBlocked);
         if (!user) {
             await this.get(id);
@@ -53,6 +64,7 @@ export class AdminService implements IAdminService {
                 "Administrator accounts cannot be modified through this endpoint",
             );
         }
+        await this.blacklistRepo.publishUser(user, true);
         return toAdminUserResponse(user);
     }
 }

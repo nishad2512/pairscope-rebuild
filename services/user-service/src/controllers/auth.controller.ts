@@ -52,10 +52,7 @@ export class AuthController {
     }
 
     public async logout(req: Request, res: Response) {
-        await this.serv.logout(
-            req.headers.authorization!.slice(7),
-            req.cookies[REFRESH_COOKIE_NAME],
-        );
+        await this.serv.logout(req.user!, req.cookies[REFRESH_COOKIE_NAME]);
         res.clearCookie(REFRESH_COOKIE_NAME);
 
         res.status(StatusCode.Ok).json({ success: true });

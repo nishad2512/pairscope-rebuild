@@ -32,3 +32,12 @@ export const loginSchema = z.object({
 export type SignupDTO = z.infer<typeof signupSchema>;
 
 export type LoginDTO = z.infer<typeof loginSchema>;
+
+export const gatewayUserSchema = z.object({
+    userId: z.uuid(),
+    role: z.enum(["user", "admin"]),
+    tokenVersion: z.number().int().nonnegative(),
+    jti: z.uuid(),
+    authEpoch: z.uuid(),
+    exp: z.number().int().positive(),
+});

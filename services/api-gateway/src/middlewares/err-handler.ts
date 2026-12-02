@@ -14,6 +14,13 @@ const errHandler: ErrorRequestHandler = (error, _req, res, next) => {
     if (error instanceof AppError) {
         status = error.statusCode;
         message = error.message;
+    } else if (
+        ["TokenExpiredError", "JsonWebTokenError", "NotBeforeError"].includes(
+            failure.name || "",
+        )
+    ) {
+        status = StatusCode.Unauthorized;
+        message = "Invalid or expired token";
     } else if (failure.type === "entity.parse.failed") {
         status = StatusCode.BadRequest;
         message = "Invalid JSON body";

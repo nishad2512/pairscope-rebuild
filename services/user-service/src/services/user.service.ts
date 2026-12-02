@@ -12,7 +12,7 @@ import {
     toUserProfile,
     toAuthUser,
 } from "@/mappers/user.mapper";
-import { ITokenService } from "@/interfaces/refresh.interface";
+import { AccessPayload, ITokenService } from "@/interfaces/refresh.interface";
 import { IUser } from "@/models/user.model";
 import { randomUUID } from "node:crypto";
 import { StatusCode } from "@/utils/StatusEnum";
@@ -28,11 +28,7 @@ export class UserService implements IUserService, IUserLookupService {
     private async issueTokens(user: IUser) {
         if (user.isBlocked)
             throw new AppError(StatusCode.Forbidden, "Account is blocked");
-        const accessToken = this.tokenServ.generateAccessToken(
-            user.id!,
-            user.role as string,
-            user.tokenVersion ?? 0,
-        );
+        const accessToken = await this.tokenServ.generateAccessToken(user);
 
         const refreshToken = await this.tokenServ.generateRefreshToken(
             user.id!,
@@ -106,11 +102,7 @@ export class UserService implements IUserService, IUserLookupService {
 
         if (user.isBlocked)
             throw new AppError(StatusCode.Forbidden, "Account is blocked");
-        const accessToken = this.tokenServ.generateAccessToken(
-            user.id!,
-            user.role as string,
-            user.tokenVersion ?? 0,
-        );
+        const accessToken = await this.tokenServ.generateAccessToken(user);
         const refreshToken = await this.tokenServ.rotateRefreshToken(
             payload.currentTokenId,
             randomUUID(),
@@ -120,8 +112,7 @@ export class UserService implements IUserService, IUserLookupService {
         return { accessToken, refreshToken };
     }
 
-    public async logout(accessToken: string, refreshToken?: string) {
-        const user = this.tokenServ.verifyAccessToken(accessToken);
+    public async logout(user: AccessPayload, refreshToken?: string) {
         if (refreshToken) {
             let payload;
             try {
@@ -146,7 +137,7 @@ export class UserService implements IUserService, IUserLookupService {
             }
             if (payload) await this.tokenServ.revokeRefreshToken(refreshToken);
         }
-        await this.tokenServ.revokeAccessToken(accessToken);
+        await this.tokenServ.revokeAccessToken(user);
     }
 
     public async me(userId: string) {

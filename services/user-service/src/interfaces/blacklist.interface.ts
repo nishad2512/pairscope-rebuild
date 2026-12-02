@@ -1,4 +1,7 @@
+import { IUser } from "@/models/user.model";
+
 export interface IBlacklistRepository {
-    isBlacklisted(tokenHash: string): Promise<boolean>;
-    blacklist(tokenHash: string, expiresAt: Date): Promise<void>;
+    blacklist(jti: string, authEpoch: string, expiresAt: Date): Promise<void>;
+    publishUser(user: IUser, completeRevocation?: boolean): Promise<string>;
+    beginRevocation(userId: string): Promise<void>;
 }

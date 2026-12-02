@@ -1,3 +1,4 @@
+import { IUser } from "@/models/user.model";
 import { IRefresh } from "@/models/refresh.model";
 
 export interface IRefreshRepository {
@@ -19,6 +20,7 @@ export interface AccessPayload {
     role?: string;
     tokenVersion?: number;
     jti?: string;
+    authEpoch?: string;
     iat?: number;
     exp?: number;
 }
@@ -32,19 +34,13 @@ export interface IGuestTokenService {
 }
 
 export interface ITokenService extends IGuestTokenService {
-    generateAccessToken(
-        userId: string,
-        role: string,
-        tokenVersion?: number,
-    ): string;
+    generateAccessToken(user: IUser): Promise<string>;
     generateRefreshToken(
         userId: string,
         tokenId: string,
         tokenVersion?: number,
     ): Promise<string>;
-    verifyAccessToken(token: string): AccessPayload;
-    authenticateAccessToken(token: string): Promise<AccessPayload>;
-    revokeAccessToken(token: string): Promise<void>;
+    revokeAccessToken(payload: AccessPayload): Promise<void>;
     verifyRefreshToken(token: string): Promise<RefreshPayload>;
     revokeRefreshToken(token: string): Promise<void>;
     rotateRefreshToken(

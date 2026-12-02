@@ -8,8 +8,8 @@ import * as jwt from "jsonwebtoken";
 import { IHashService } from "@/interfaces/hash.interface";
 import AppError from "@/utils/AppError";
 import { IBlacklistRepository } from "@/interfaces/blacklist.interface";
-import { IUserRepo } from "@/interfaces/user.interface";
-import { createHash, randomUUID } from "node:crypto";
+import { IUser } from "@/models/user.model";
+import { randomUUID } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import { StatusCode } from "@/utils/StatusEnum";
 
@@ -20,7 +20,6 @@ export class TokenService implements ITokenService {
         @inject("IHashService") private readonly hasher: IHashService,
         @inject("IBlacklistRepository")
         private readonly blacklistRepo: IBlacklistRepository,
-        @inject("IUserRepo") private readonly userRepo: IUserRepo,
     ) {}
 
     public generateGuestToken(partId: string, sessionId: string, role: string) {
@@ -33,13 +32,18 @@ export class TokenService implements ITokenService {
         );
     }
 
-    public generateAccessToken(userId: string, role: string, tokenVersion = 0) {
+    public async generateAccessToken(user: IUser) {
+        const authEpoch = await this.blacklistRepo.publishUser(user);
         return jwt.sign(
-            { userId, role, tokenVersion, jti: randomUUID() },
-            process.env.ACCESS_SECRET!,
             {
-                expiresIn: "15m",
+                userId: user.id,
+                role: user.role,
+                tokenVersion: user.tokenVersion ?? 0,
+                jti: randomUUID(),
+                authEpoch,
             },
+            process.env.ACCESS_SECRET!,
+            { expiresIn: "15m" },
         );
     }
 
@@ -109,49 +113,12 @@ export class TokenService implements ITokenService {
         return token;
     }
 
-    private tokenHash(token: string) {
-        return createHash("sha256").update(token).digest("hex");
-    }
-
-    public async authenticateAccessToken(
-        token: string,
-    ): Promise<AccessPayload> {
-        const payload = this.verifyAccessToken(token);
-        if (!payload.userId || !payload.jti || !Number.isFinite(payload.exp)) {
-            throw new AppError(StatusCode.Unauthorized, "Invalid access token");
-        }
-        if (await this.blacklistRepo.isBlacklisted(this.tokenHash(token))) {
-            throw new AppError(
-                StatusCode.Unauthorized,
-                "Token has been revoked",
-            );
-        }
-        const user = await this.userRepo.getUserById(payload.userId);
-        if (!user || user.tokenVersion !== payload.tokenVersion) {
-            throw new AppError(
-                StatusCode.Unauthorized,
-                "Token has been revoked",
-            );
-        }
-        if (user.isBlocked) {
-            throw new AppError(StatusCode.Forbidden, "Account is blocked");
-        }
-        return { ...payload, role: user.role ?? "user" };
-    }
-
-    public async revokeAccessToken(token: string): Promise<void> {
-        const payload = this.verifyAccessToken(token);
-        if (!Number.isFinite(payload.exp)) {
-            throw new AppError(StatusCode.Unauthorized, "Invalid access token");
-        }
+    public async revokeAccessToken(payload: AccessPayload): Promise<void> {
         await this.blacklistRepo.blacklist(
-            this.tokenHash(token),
+            payload.jti!,
+            payload.authEpoch!,
             new Date(payload.exp! * 1000),
         );
-    }
-
-    public verifyAccessToken(token: string): AccessPayload {
-        return jwt.verify(token, process.env.ACCESS_SECRET!) as AccessPayload;
     }
 
     public async verifyRefreshToken(token: string): Promise<RefreshPayload> {

@@ -1,3 +1,4 @@
+import { AccessPayload } from "@/interfaces/refresh.interface";
 import type { LoginDTO, SignupDTO } from "@/validators/auth.validator";
 import { IUser } from "../models/user.model";
 
@@ -41,7 +42,7 @@ export interface IUserService {
     refresh(
         token: string,
     ): Promise<{ accessToken: string; refreshToken: string }>;
-    logout(accessToken: string, refreshToken?: string): Promise<void>;
+    logout(user: AccessPayload, refreshToken?: string): Promise<void>;
     me(userId: string): Promise<PublicUser>;
 }
 export interface IUserLookupService {
