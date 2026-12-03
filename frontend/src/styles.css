@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+    --font-sans: "Inter", "Segoe UI", sans-serif;
+    --color-background: #f6f5f2;
+    --color-foreground: #181715;
+    --color-primary: #201c18;
+    --color-border: #e6e2db;
+}
+
+body {
+    @apply bg-background font-sans text-foreground antialiased;
+}
+button:not(:disabled) {
+    cursor: pointer;
+}
+button:disabled {
+    opacity: 0.55;
+}
+:focus-visible {
+    outline: 2px solid #a84316;
+    outline-offset: 3px;
+}
+.auth-layout {
+    @apply mx-auto grid min-h-svh max-w-[1800px] gap-3 p-3 lg:grid-cols-[.94fr_1.06fr];
+}
+.form-panel {
+    @apply flex min-h-[calc(100svh-1.5rem)] flex-col rounded-2xl border border-border bg-white px-6 py-6 sm:px-10 lg:px-12;
+}
+.brand {
+    @apply inline-flex items-center gap-2.5 text-lg font-bold tracking-tight;
+}
+.brand span {
+    @apply grid size-9 place-items-center rounded-lg bg-primary text-white;
+}
+.auth-body {
+    @apply mx-auto my-auto w-full max-w-[410px] py-10;
+}
+.eyebrow {
+    @apply mb-4 text-xs font-semibold tracking-[.18em] text-[#9b441d];
+}
+h1 {
+    @apply text-4xl font-semibold leading-tight tracking-[-.055em] sm:text-5xl;
+}
+.subtitle {
+    @apply mt-3 text-base text-[#68635e];
+}
+.auth-form {
+    @apply mt-8 grid gap-4;
+}
+.field {
+    @apply grid gap-2 text-sm font-medium;
+}
+.field input {
+    @apply h-12 w-full rounded-lg border border-border bg-[#fcfbfa] px-3.5 font-normal outline-offset-1;
+}
+.action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white hover:bg-[#39312b];
+}
+.auth-form > .action {
+    @apply mt-2 h-12 justify-between px-4;
+}
+.secondary {
+    @apply border border-border bg-white text-primary hover:bg-background;
+}
+.switch {
+    @apply mt-6 text-sm text-[#68635e];
+}
+.switch button {
+    @apply ml-1 font-semibold text-primary underline underline-offset-4;
+}
+.error {
+    @apply rounded-lg bg-red-50 p-3 text-sm text-red-800;
+}
+.panel-footer {
+    @apply flex items-center gap-2 text-xs text-[#68635e];
+}
+.panel-footer span,
+.art-label span {
+    @apply size-2 rounded-full bg-[#f98239];
+}
+.art-panel {
+    @apply relative isolate hidden overflow-hidden rounded-2xl bg-[#361309] text-white lg:flex;
+    background-image:
+        radial-gradient(ellipse at 95% 105%, #ff8535, transparent 66%),
+        radial-gradient(ellipse at 0% 0%, #b9461a, transparent 60%);
+}
+.shader {
+    @apply pointer-events-none absolute inset-0 -z-10 opacity-85;
+}
+.art-content {
+    @apply flex min-w-0 flex-1 flex-col justify-between gap-16 p-9 xl:p-14;
+    background: linear-gradient(145deg, #1e0d09a6, transparent 80%);
+}
+.art-label {
+    @apply flex items-center gap-2 text-xs font-semibold tracking-[.18em];
+}
+.art-content h2 {
+    @apply text-[clamp(3.5rem,6.3vw,7.5rem)] font-semibold leading-[.92] tracking-[-.075em];
+}
+.art-content p {
+    @apply mt-6 text-lg text-white/90;
+}
+.art-footer {
+    @apply flex items-center justify-between border-t border-white/40 pt-4 text-xs font-medium tracking-[.13em];
+}
+.workspace {
+    @apply mx-auto max-w-6xl px-5 py-7 sm:px-10;
+}
+.workspace header {
+    @apply mb-14 flex flex-wrap items-center justify-between gap-3;
+}
+.card {
+    @apply mt-8 grid gap-4 rounded-xl border border-border bg-white p-5;
+}
+.card h2 {
+    @apply text-xl font-semibold;
+}
+table {
+    @apply w-full text-left text-sm;
+}
+th,
+td {
+    @apply border-b border-border px-3 py-3;
+}
