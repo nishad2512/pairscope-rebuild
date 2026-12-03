@@ -19,9 +19,9 @@ const PORT = process.env.PORT || 3001;
 const GRPC_PORT = process.env.GRPC_PORT || 50051;
 
 const packageDefinition = protoLoader.loadSync(
-    existsSync(path.join(process.cwd(), "proto/auth.proto"))
-        ? path.join(process.cwd(), "proto/auth.proto")
-        : path.resolve(__dirname, "../../../proto/auth.proto"),
+    existsSync(path.join(process.cwd(), "proto/user.proto"))
+        ? path.join(process.cwd(), "proto/user.proto")
+        : path.resolve(__dirname, "../../../proto/user.proto"),
     {
         keepCase: true,
         longs: String,
@@ -30,9 +30,9 @@ const packageDefinition = protoLoader.loadSync(
         oneofs: true,
     },
 );
-const authPackage = grpc.loadPackageDefinition(packageDefinition);
-const auth = authPackage["auth"] as grpc.GrpcObject;
-const authService = auth["AuthService"] as grpc.ServiceClientConstructor;
+const userPackage = grpc.loadPackageDefinition(packageDefinition);
+const user = userPackage["user"] as grpc.GrpcObject;
+const userService = user["UserService"] as grpc.ServiceClientConstructor;
 
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
@@ -57,7 +57,7 @@ function startServer() {
     const grpcServer = new grpc.Server();
     const grpcController = container.resolve(GrpcController);
 
-    grpcServer.addService(authService.service, {
+    grpcServer.addService(userService.service, {
         GetUserProfiles: grpcController.getUserProfiles.bind(grpcController),
         GetUserData: grpcController.getUserData.bind(grpcController),
         SetGuestUser: grpcController.setGuestUser.bind(grpcController),
