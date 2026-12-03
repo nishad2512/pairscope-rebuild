@@ -1,3 +1,5 @@
+import "dotenv/config";
+import "./telemetry";
 import express from "express";
 import errHandler from "./middlewares/err-handler";
 import { StatusCode } from "./utils/StatusEnum";
@@ -10,6 +12,7 @@ import * as protoLoader from "@grpc/proto-loader";
 import cookieParser from "cookie-parser";
 import { container } from "tsyringe";
 import { GrpcController } from "./controllers/grpc.controller";
+import requestLogger from "./middlewares/request-logger";
 import adminRoutes from "./routes/admin.routes";
 import authRoutes from "./routes/auth.routes";
 import userRoutes from "./routes/user.routes";
@@ -37,6 +40,7 @@ const userService = user.UserService as grpc.ServiceClientConstructor;
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(cookieParser());
+app.use(requestLogger);
 
 app.use("/auth", authRoutes);
 app.use("/user", userRoutes);

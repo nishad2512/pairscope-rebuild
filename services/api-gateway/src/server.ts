@@ -1,13 +1,14 @@
+import "dotenv/config";
+import "./telemetry";
 import { createHmac } from "node:crypto";
 import { StatusCode } from "./utils/StatusEnum";
 import errHandler from "./middlewares/err-handler";
-import "dotenv/config";
 import express, { Request } from "express";
 import { createServer } from "http";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import rateLimit from "express-rate-limit";
 import { requireRegister, verifyUser } from "./middlewares/auth.middleware";
-import morgan from "morgan";
+import requestLogger from "./middlewares/request-logger";
 
 const userServiceUrl = process.env.USER_SERVICE_URL ?? "http://localhost:3001";
 const targetUrl = new URL(userServiceUrl);
@@ -21,7 +22,7 @@ const PORT = process.env.PORT || 3000;
 
 app.set("trust proxy", 1);
 
-app.use(morgan("dev"));
+app.use(requestLogger);
 
 app.use(
     rateLimit({
