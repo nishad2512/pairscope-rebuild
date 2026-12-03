@@ -1,7 +1,7 @@
-import { AuthController } from "@/controllers/auth.controller";
-import { getUser } from "@/middlewares/auth.middleware";
 import { Router } from "express";
 import { container } from "tsyringe";
+import { AuthController } from "@/controllers/auth.controller";
+import { getUser } from "@/middlewares/auth.middleware";
 
 const router = Router();
 const controller = container.resolve(AuthController);

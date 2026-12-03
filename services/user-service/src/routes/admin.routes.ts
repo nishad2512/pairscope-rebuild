@@ -2,6 +2,7 @@ import { Router } from "express";
 import { container } from "tsyringe";
 import { AdminController } from "@/controllers/admin.controller";
 import { getUser, requireAdmin } from "@/middlewares/auth.middleware";
+
 const router = Router();
 const controller = container.resolve(AdminController);
 
