@@ -1,16 +1,7 @@
-import { Braces, GitBranch } from "lucide-react";
+import { GitBranch } from "lucide-react";
 import type { ReactNode } from "react";
 
-export function Brand() {
-    return (
-        <div className="brand">
-            <span>
-                <Braces size={19} />
-            </span>
-            PairScope
-        </div>
-    );
-}
+import { Brand } from "../ui/brand";
 
 export default function AuthSectionOne({ children }: { children: ReactNode }) {
     return (

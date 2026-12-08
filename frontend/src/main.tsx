@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import AuthSectionOne from "./components/ui/auth-section-1";
+import AuthSectionOne from "./components/templates/auth-layout";
 import { AuthForm } from "./components/organisms/auth-form";
 import { AdminPanel } from "./components/organisms/admin-panel";
-import { Dashboard, Workspace } from "./pages/dashboard";
+import { Dashboard } from "./pages/dashboard";
+import { Workspace } from "./components/templates/workspace";
 import { useSession } from "./stores/session";
 import "@fontsource-variable/geist";
 import "./styles.css";
