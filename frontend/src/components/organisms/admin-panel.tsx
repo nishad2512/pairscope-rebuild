@@ -1,3 +1,4 @@
+import { AccountStatus } from "../ui/account-status";
 import { useEffect, useState } from "react";
 import { Button } from "../ui/button";
 import { adminApi, errorMessage, type AdminUser } from "../../lib/api";
@@ -92,7 +93,9 @@ export function AdminPanel() {
                                     </td>
                                     <td>{user.role ?? "User"}</td>
                                     <td>
-                                        {user.isBlocked ? "Blocked" : "Active"}
+                                        <AccountStatus
+                                            blocked={user.isBlocked}
+                                        />
                                     </td>
                                     <td>
                                         {user.role === "user" && (

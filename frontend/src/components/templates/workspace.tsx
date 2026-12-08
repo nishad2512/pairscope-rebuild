@@ -52,7 +52,9 @@ export function Workspace({ admin }: { admin: boolean }) {
             </aside>
             <main className="workspace">
                 <header>
-                    <span>{admin ? "Administration" : "Your workspace"}</span>
+                    <span className="workspace-label">
+                        {admin ? "Administration" : "Workspace"}
+                    </span>
                     <Button
                         className="secondary"
                         disabled={busy}

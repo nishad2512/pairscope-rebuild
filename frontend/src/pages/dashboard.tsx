@@ -14,9 +14,13 @@ export function Dashboard({ admin = false }: { admin?: boolean }) {
             <p className="subtitle">
                 {admin
                     ? "Manage access to the PairScope workspace."
-                    : "A place for your pair programming sessions."}
+                    : "Pick up your pair programming work here."}
             </p>
             <section className="feature-panel">
+                <div className="feature-pair" aria-hidden="true">
+                    <span>A</span>
+                    <span>B</span>
+                </div>
                 <div className="feature-icon">
                     {admin ? <Users /> : <Code2 />}
                 </div>
