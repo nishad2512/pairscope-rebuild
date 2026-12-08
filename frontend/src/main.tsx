@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import AuthSectionOne from "./components/templates/auth-layout";
+import AuthLayout from "./components/templates/auth-layout";
 import { AuthForm } from "./components/organisms/auth-form";
 import { AdminPanel } from "./components/organisms/admin-panel";
 import { Dashboard } from "./pages/dashboard";
@@ -30,14 +30,14 @@ function App() {
         if (user && (!admin || user.role === "admin"))
             return <Navigate to={home} replace />;
         return (
-            <AuthSectionOne>
+            <AuthLayout>
                 <AuthForm
                     key={admin ? "admin" : mode}
                     mode={mode}
                     admin={admin}
                     onSuccess={signIn}
                 />
-            </AuthSectionOne>
+            </AuthLayout>
         );
     }
 
