@@ -1,0 +1,121 @@
+import axios from "axios";
+
+export interface User {
+    displayName: string;
+    email: string;
+    role: "admin" | "user" | null;
+    tier: string | null;
+}
+
+export interface AdminUser extends User {
+    id: string;
+    isBlocked: boolean;
+}
+
+const api = axios.create({ baseURL: "/api", withCredentials: true });
+const sessionApi = axios.create({ baseURL: "/api", withCredentials: true });
+let accessToken: string | undefined;
+let refreshRequest: Promise<void> | undefined;
+
+function restoreSession() {
+    refreshRequest ??= sessionApi
+        .post<{ accessToken: string }>("/auth/refresh")
+        .then(({ data }) => {
+            accessToken = data.accessToken;
+        })
+        .finally(() => {
+            refreshRequest = undefined;
+        });
+    return refreshRequest;
+}
+
+api.interceptors.request.use((config) => {
+    if (accessToken)
+        config.headers.set("Authorization", `Bearer ${accessToken}`);
+    return config;
+});
+
+api.interceptors.response.use(undefined, async (error: unknown) => {
+    if (
+        !axios.isAxiosError(error) ||
+        error.response?.status !== 401 ||
+        !error.config
+    )
+        throw error;
+    const config = error.config as typeof error.config & { retried?: boolean };
+    if (config.retried) throw error;
+    try {
+        if (
+            !accessToken ||
+            config.headers.get("Authorization") === `Bearer ${accessToken}`
+        )
+            await restoreSession();
+    } catch (failure) {
+        if (
+            axios.isAxiosError(failure) &&
+            [401, 403].includes(failure.response?.status ?? 0)
+        ) {
+            accessToken = undefined;
+            window.dispatchEvent(new Event("pairscope:session-ended"));
+        }
+        throw failure;
+    }
+    config.retried = true;
+    return api.request(config);
+});
+
+export const authApi = {
+    async authenticate(
+        mode: "login" | "signup",
+        values: Record<string, FormDataEntryValue>,
+        admin = false,
+    ) {
+        const { data } = await sessionApi.post<{
+            user: User;
+            accessToken: string;
+        }>(`/auth/${mode}`, values);
+        accessToken = data.accessToken;
+        if (admin && data.user.role !== "admin") {
+            await this.logout();
+            window.dispatchEvent(new Event("pairscope:session-ended"));
+            throw new Error("This account does not have administrator access.");
+        }
+        return data.user;
+    },
+    async profile() {
+        const { data } = await api.get<{ user: User }>("/user/me");
+        return data.user;
+    },
+    async logout() {
+        await api.post("/user/logout");
+        accessToken = undefined;
+    },
+};
+
+export const adminApi = {
+    async list(offset: number, limit: number) {
+        const { data } = await api.get<{ users: AdminUser[] }>("/admin/users", {
+            params: { offset, limit },
+        });
+        return data.users;
+    },
+    async setBlocked(id: string, isBlocked: boolean) {
+        await api.patch(`/admin/users/${id}/status`, { isBlocked });
+    },
+    async revoke(id: string) {
+        await api.post(`/admin/users/${id}/revoke-tokens`);
+    },
+};
+
+export function errorMessage(error: unknown) {
+    if (axios.isAxiosError(error)) {
+        return (
+            error.response?.data?.error?.[0]?.message ??
+            error.response?.data?.message ??
+            "Could not reach PairScope. Try again."
+        );
+    }
+    return error instanceof Error
+        ? error.message
+        : "Something went wrong. Try again.";
+}
