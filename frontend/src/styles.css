@@ -755,3 +755,13 @@ th {
         border-right: 0;
     }
 }
+
+.field input[aria-invalid="true"] {
+    border-color: #ef929c;
+}
+
+.field-error {
+    color: #ffadb6;
+    font-size: 13px;
+    font-weight: 450;
+}

@@ -1,4 +1,5 @@
 import axios from "axios";
+import type { AuthValues } from "../validators/auth.validator";
 
 export interface User {
     displayName: string;
@@ -67,7 +68,7 @@ api.interceptors.response.use(undefined, async (error: unknown) => {
 export const authApi = {
     async authenticate(
         mode: "login" | "signup",
-        values: Record<string, FormDataEntryValue>,
+        values: AuthValues,
         admin = false,
     ) {
         const { data } = await sessionApi.post<{
