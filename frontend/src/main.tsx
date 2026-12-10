@@ -1,32 +1,85 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import AuthSectionOne from "./components/ui/auth-section-1";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import AuthLayout from "./components/templates/auth-layout";
 import { AuthForm } from "./components/organisms/auth-form";
-import { AccountPage } from "./pages/account-page";
-import { authApi, type User } from "./lib/api";
+import { UserManagement } from "./pages/user-management";
+import { Dashboard } from "./pages/dashboard";
+import { Workspace } from "./components/templates/workspace";
+import { useSession } from "./stores/session";
+import "@fontsource-variable/geist";
 import "./styles.css";
 
 function App() {
-    const [user, setUser] = useState<User | null | undefined>();
+    const { user, loading, restore, signIn, clear } = useSession();
     useEffect(() => {
-        const endSession = () => setUser(null);
-        window.addEventListener("pairscope:session-ended", endSession);
-        authApi.profile().then(setUser).catch(endSession);
+        window.addEventListener("pairscope:session-ended", clear);
+        void restore();
         return () =>
-            window.removeEventListener("pairscope:session-ended", endSession);
-    }, []);
-    if (user) return <AccountPage user={user} onLogout={() => setUser(null)} />;
+            window.removeEventListener("pairscope:session-ended", clear);
+    }, [restore, clear]);
+
+    if (loading)
+        return (
+            <main className="loading" role="status">
+                Loading PairScope…
+            </main>
+        );
+    const home = user?.role === "admin" ? "/admin" : "/dashboard";
+    function auth(mode: "login" | "signup", admin = false) {
+        if (user && (!admin || user.role === "admin"))
+            return <Navigate to={home} replace />;
+        return (
+            <AuthLayout>
+                <AuthForm
+                    key={admin ? "admin" : mode}
+                    mode={mode}
+                    admin={admin}
+                    onSuccess={signIn}
+                />
+            </AuthLayout>
+        );
+    }
+
     return (
-        <AuthSectionOne>
-            {user === undefined ? (
-                <p className="auth-body" role="status">
-                    Loading PairScope…
-                </p>
-            ) : (
-                <AuthForm onSuccess={setUser} />
-            )}
-        </AuthSectionOne>
+        <Routes>
+            <Route path="/login" element={auth("login")} />
+            <Route path="/signup" element={auth("signup")} />
+            <Route path="/admin/login" element={auth("login", true)} />
+            <Route
+                element={
+                    user ? (
+                        <Workspace admin={false} />
+                    ) : (
+                        <Navigate to="/login" replace />
+                    )
+                }
+            >
+                <Route path="/dashboard" element={<Dashboard />} />
+            </Route>
+            <Route
+                path="/admin"
+                element={
+                    user?.role === "admin" ? (
+                        <Workspace admin />
+                    ) : (
+                        <Navigate to="/admin/login" replace />
+                    )
+                }
+            >
+                <Route index element={<Dashboard admin />} />
+                <Route path="users" element={<UserManagement />} />
+            </Route>
+            <Route
+                path="*"
+                element={<Navigate to={user ? home : "/login"} replace />}
+            />
+        </Routes>
     );
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+    <BrowserRouter>
+        <App />
+    </BrowserRouter>,
+);

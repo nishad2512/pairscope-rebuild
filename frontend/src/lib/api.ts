@@ -68,12 +68,18 @@ export const authApi = {
     async authenticate(
         mode: "login" | "signup",
         values: Record<string, FormDataEntryValue>,
+        admin = false,
     ) {
         const { data } = await sessionApi.post<{
             user: User;
             accessToken: string;
         }>(`/auth/${mode}`, values);
         accessToken = data.accessToken;
+        if (admin && data.user.role !== "admin") {
+            await this.logout();
+            window.dispatchEvent(new Event("pairscope:session-ended"));
+            throw new Error("This account does not have administrator access.");
+        }
         return data.user;
     },
     async profile() {
@@ -109,5 +115,7 @@ export function errorMessage(error: unknown) {
             "Could not reach PairScope. Try again."
         );
     }
-    return "Something went wrong. Try again.";
+    return error instanceof Error
+        ? error.message
+        : "Something went wrong. Try again.";
 }

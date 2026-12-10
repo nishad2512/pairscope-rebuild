@@ -1,17 +1,11 @@
+import { AccountStatus } from "../ui/account-status";
 import { useEffect, useState } from "react";
-import { Braces, LogOut } from "lucide-react";
-import { Button } from "../components/ui/button";
-import {
-    adminApi,
-    authApi,
-    errorMessage,
-    type AdminUser,
-    type User,
-} from "../lib/api";
+import { Button } from "../ui/button";
+import { adminApi, errorMessage, type AdminUser } from "../../lib/api";
 
 const pageSize = 20;
 
-function AdminPanel() {
+export function AdminPanel() {
     const [offset, setOffset] = useState(0);
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [loading, setLoading] = useState(true);
@@ -70,7 +64,6 @@ function AdminPanel() {
 
     return (
         <section className="card">
-            <h2>User management</h2>
             {error && (
                 <p className="error" role="alert">
                     {error}
@@ -100,7 +93,9 @@ function AdminPanel() {
                                     </td>
                                     <td>{user.role ?? "User"}</td>
                                     <td>
-                                        {user.isBlocked ? "Blocked" : "Active"}
+                                        <AccountStatus
+                                            blocked={user.isBlocked}
+                                        />
                                     </td>
                                     <td>
                                         {user.role === "user" && (
@@ -158,56 +153,5 @@ function AdminPanel() {
                 </Button>
             </div>
         </section>
-    );
-}
-
-export function AccountPage({
-    user,
-    onLogout,
-}: {
-    user: User;
-    onLogout: () => void;
-}) {
-    const [error, setError] = useState("");
-    const [busy, setBusy] = useState(false);
-    async function logout() {
-        setBusy(true);
-        setError("");
-        try {
-            await authApi.logout();
-            onLogout();
-        } catch (failure) {
-            setError(errorMessage(failure));
-        } finally {
-            setBusy(false);
-        }
-    }
-
-    return (
-        <main className="workspace">
-            <header>
-                <div className="brand">
-                    <span>
-                        <Braces size={20} />
-                    </span>
-                    PairScope
-                </div>
-                <Button
-                    className="secondary"
-                    disabled={busy}
-                    onClick={() => void logout()}
-                >
-                    <LogOut size={16} /> Log out
-                </Button>
-            </header>
-            <h1>Welcome, {user.displayName}</h1>
-            <p className="subtitle">{user.email}</p>
-            {error && (
-                <p role="alert" className="error">
-                    {error}
-                </p>
-            )}
-            {user.role === "admin" && <AdminPanel />}
-        </main>
     );
 }

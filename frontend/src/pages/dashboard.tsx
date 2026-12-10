@@ -1,0 +1,52 @@
+import { NavLink } from "react-router-dom";
+import { ArrowUpRight, Code2, Users } from "lucide-react";
+import { useSession } from "../stores/session";
+
+export function Dashboard({ admin = false }: { admin?: boolean }) {
+    const user = useSession((state) => state.user);
+    return (
+        <div className="dashboard-content">
+            <h1>
+                {admin
+                    ? "Admin overview"
+                    : `Welcome, ${user?.displayName.split(" ")[0]}`}
+            </h1>
+            <p className="subtitle">
+                {admin
+                    ? "Manage access to the PairScope workspace."
+                    : "Pick up your pair programming work here."}
+            </p>
+            <section className="feature-panel">
+                <div className="feature-pair" aria-hidden="true">
+                    <span>A</span>
+                    <span>B</span>
+                </div>
+                <div className="feature-icon">
+                    {admin ? <Users /> : <Code2 />}
+                </div>
+                <h2>{admin ? "User management" : "Recent sessions"}</h2>
+                <p>
+                    {admin
+                        ? "Review accounts, block access, or revoke sessions."
+                        : "Session history will appear here when pairing is available."}
+                </p>
+                {admin && (
+                    <NavLink to="/admin/users" className="action">
+                        Manage users <ArrowUpRight size={16} />
+                    </NavLink>
+                )}
+            </section>
+            {!admin && (
+                <section className="account-detail">
+                    <h2>Your account</h2>
+                    <dl>
+                        <dt>Email</dt>
+                        <dd>{user?.email}</dd>
+                        <dt>Plan</dt>
+                        <dd>{user?.tier ?? "Free"}</dd>
+                    </dl>
+                </section>
+            )}
+        </div>
+    );
+}

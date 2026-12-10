@@ -1,11 +1,19 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { authApi, errorMessage, type User } from "../../lib/api";
 import { FormField } from "../molecules/form-field";
 import { Button } from "../ui/button";
 
-export function AuthForm({ onSuccess }: { onSuccess: (user: User) => void }) {
-    const [mode, setMode] = useState<"login" | "signup">("signup");
+export function AuthForm({
+    onSuccess,
+    mode,
+    admin = false,
+}: {
+    onSuccess: (user: User) => void;
+    mode: "login" | "signup";
+    admin?: boolean;
+}) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState("");
     const signup = mode === "signup";
@@ -20,7 +28,7 @@ export function AuthForm({ onSuccess }: { onSuccess: (user: User) => void }) {
         setBusy(true);
         setError("");
         try {
-            onSuccess(await authApi.authenticate(mode, values));
+            onSuccess(await authApi.authenticate(mode, values, admin));
         } catch (failure) {
             setError(errorMessage(failure));
         } finally {
@@ -30,12 +38,19 @@ export function AuthForm({ onSuccess }: { onSuccess: (user: User) => void }) {
 
     return (
         <div className="auth-body">
-            <p className="eyebrow">{signup ? "GET STARTED" : "WELCOME BACK"}</p>
-            <h1>{signup ? "Create an account" : "Log in to PairScope"}</h1>
+            <h1>
+                {signup
+                    ? "Create your account"
+                    : admin
+                      ? "Admin sign in"
+                      : "Welcome back"}
+            </h1>
             <p className="subtitle">
                 {signup
-                    ? "Your next coding session starts here."
-                    : "Pick up where you left off."}
+                    ? "Get set up for your next pairing session."
+                    : admin
+                      ? "Use your PairScope administrator account."
+                      : "Sign in to your PairScope workspace."}
             </p>
             <form key={mode} onSubmit={submit} className="auth-form">
                 {signup && (
@@ -89,18 +104,20 @@ export function AuthForm({ onSuccess }: { onSuccess: (user: User) => void }) {
                     <ArrowRight size={17} />
                 </Button>
             </form>
-            <p className="switch">
-                {signup ? "Already have an account?" : "New to PairScope?"}{" "}
-                <button
-                    disabled={busy}
-                    onClick={() => {
-                        setMode(signup ? "login" : "signup");
-                        setError("");
-                    }}
-                >
-                    {signup ? "Log in" : "Create an account"}
-                </button>
-            </p>
+            {!admin && (
+                <p className="switch">
+                    {signup ? "Already have an account?" : "New to PairScope?"}{" "}
+                    <Link to={signup ? "/login" : "/signup"}>
+                        {signup ? "Sign in" : "Create an account"}
+                    </Link>
+                </p>
+            )}
+            <Link
+                className="portal-link"
+                to={admin ? "/login" : "/admin/login"}
+            >
+                {admin ? "Back to workspace sign in" : "Admin sign in"}
+            </Link>
         </div>
     );
 }
