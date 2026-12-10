@@ -1,0 +1,30 @@
+# Requirements
+
+- Users should be able to create an account
+- Users should be able to create an organization
+- Users should be able to create a session
+- Users should be able to join a session
+---
+- Multiple users should be able to work simultaniously
+- Sessions should be owned by both organization and created user
+- Organizations should be able to see sessions
+- Users should be able to leave a session
+- Users should be able to end a session
+- Sessions can be time based (competion/interview type)
+---
+- Users should be able to invite others into sessions and organizations
+- Users should be able to join a session without an account
+- Users should be able to execute session codes
+- Users should be able chat and call in a session
+- Users should be able to replay session
+- Users should be able to branch a new session from replay
+- Users should be able to insert leetcode type questions
+---
+- Admin should be able to manage users and organizations
+- Organizations should be able to manage it's members
+- Organizations should be able to see candidate performances
+- Organizations should be able to see session replay, and analytics
+- Users should be able to change session access controls
+- Users should be able to debug the session code
+- Other users should only be able to watch debug without access control
+- Organizations should based on RBAC
