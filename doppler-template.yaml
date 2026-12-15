@@ -1,0 +1,20 @@
+projects:
+  - name: pairscope
+    description: Environment variable required by PairScope
+
+    environments:
+      - name: Development
+        slug: dev
+        configs:
+          - slug: dev
+
+    secrets:
+      dev:
+        USER_DB_URL: ""
+        ACCESS_SECRET: ""
+        REFRESH_SECRET: ""
+        POSTGRES_USER: ""
+        POSTGRES_PASSWORD: ""
+        USER_SERVICE_URL: ""
+        GF_SECURITY_ADMIN_PASSWORD: ""
+        GF_SECURITY_ADMIN_USER: ""
