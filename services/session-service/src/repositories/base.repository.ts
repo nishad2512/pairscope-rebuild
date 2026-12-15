@@ -1,4 +1,5 @@
 import { db } from "@/config/db";
+import { Transaction } from "@/database/types";
 import { IBaseRepository } from "@/interfaces/baseRepo.interface";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
@@ -6,18 +7,26 @@ import { eq } from "drizzle-orm";
 import { AnyPgColumn } from "drizzle-orm/pg-core";
 import { PgTable } from "drizzle-orm/pg-core";
 
-export class BaseRepository<
+export abstract class BaseRepository<
     TTable extends PgTable,
-    TCreate extends Partial<TTable["$inferInsert"]>,
+    TCreate extends TTable["$inferInsert"],
     TUpdate extends Partial<TTable["$inferInsert"]>,
-> implements IBaseRepository<TTable["$inferSelect"], TCreate, TUpdate> {
+    TId = string,
+> implements IBaseRepository<TTable["$inferSelect"], TCreate, TUpdate, TId> {
     constructor(
         protected readonly table: TTable,
         protected readonly idClm: AnyPgColumn,
     ) {}
 
-    async create(data: TCreate): Promise<TTable["$inferSelect"]> {
-        const [row] = await db
+    protected getClient(tx?: Transaction) {
+        return tx ?? db;
+    }
+
+    async create(
+        data: TCreate,
+        tx?: Transaction,
+    ): Promise<TTable["$inferSelect"]> {
+        const [row] = await this.getClient(tx)
             .insert(this.table as PgTable)
             .values(data)
             .returning();
@@ -32,7 +41,7 @@ export class BaseRepository<
         return row;
     }
 
-    async findById(id: string): Promise<TTable["$inferSelect"] | null> {
+    async findById(id: TId): Promise<TTable["$inferSelect"] | null> {
         const rows = await db
             .select()
             .from(this.table as PgTable)
@@ -43,10 +52,11 @@ export class BaseRepository<
     }
 
     async update(
-        id: string,
+        id: TId,
         data: TUpdate,
+        tx?: Transaction,
     ): Promise<TTable["$inferSelect"] | null> {
-        const [row] = await db
+        const [row] = await this.getClient(tx)
             .update(this.table as PgTable)
             .set(data)
             .where(eq(this.idClm, id))
@@ -55,8 +65,8 @@ export class BaseRepository<
         return (row as TTable["$inferSelect"] | undefined) ?? null;
     }
 
-    async delete(id: string): Promise<boolean> {
-        const rows = await db
+    async delete(id: TId, tx?: Transaction): Promise<boolean> {
+        const rows = await this.getClient(tx)
             .delete(this.table as PgTable)
             .where(eq(this.idClm, id))
             .returning({ id: this.idClm });
