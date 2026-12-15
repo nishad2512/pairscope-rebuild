@@ -1,0 +1,12 @@
+import { idempotencyKeys } from "@/database/models";
+import { IBaseRepository } from "./baseRepo.interface";
+
+export type Idempotency = typeof idempotencyKeys.$inferSelect;
+export type IdempotencyInsert = typeof idempotencyKeys.$inferInsert;
+export type IdempotencyUpdate = Partial<typeof idempotencyKeys.$inferInsert>;
+
+export interface IIdempotencyRepository extends IBaseRepository<
+    Idempotency,
+    IdempotencyInsert,
+    IdempotencyUpdate
+> {}
