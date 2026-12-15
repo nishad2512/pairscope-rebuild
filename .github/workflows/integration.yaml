@@ -7,8 +7,37 @@ on:
         branches: [dev]
 
 jobs:
+    validate-pr:
+        if: github.event_name == 'pull_request'
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Setup Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+
+            - name: Validate PR Title for Jira Key
+              uses: deepakputhraya/action-pr-title@master
+              with:
+                  regex: '^(feat|fix|chore|docs|refactor|test|ci|build|perf)(\([a-z0-9-]+\))?:\s\[?[A-Z]+-\d+\]?\s.+'
+                  allowed_prefixes: ""
+
+            - name: Validate Commits with commitlint
+              uses: wagoid/commitlint-github-action@v6
+              with:
+                  configFile: ./commitlint.config.js
+
     lint-and-test:
         runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                service: [user-service]
 
         steps:
             - name: Checkout repository
@@ -19,16 +48,16 @@ jobs:
               with:
                   node-version: 22
                   cache: npm
-                  cache-dependency-path: services/user-service/package-lock.json
+                  cache-dependency-path: services/${{ matrix.service }}/package-lock.json
 
             - name: Install dependencies
-              working-directory: services/user-service
+              working-directory: services/${{ matrix.service }}
               run: npm ci
 
-            - name: Lint user service
-              working-directory: services/user-service
+            - name: Lint ${{ matrix.service }}
+              working-directory: services/${{ matrix.service }}
               run: npm run lint
 
-            - name: Test user service
-              working-directory: services/user-service
+            - name: Test ${{ matrix.service }}
+              working-directory: services/${{ matrix.service }}
               run: npm test
