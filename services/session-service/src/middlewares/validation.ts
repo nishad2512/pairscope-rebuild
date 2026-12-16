@@ -1,4 +1,4 @@
-import type { ApiResponse } from "@/models/response.model";
+import { errorResponse } from "@/mappers/response.mapper";
 import { RequestHandler } from "express";
 import { ZodObject } from "zod";
 import { StatusCode } from "@/utils/StatusEnum";
@@ -8,11 +8,7 @@ const validate = (schema: ZodObject): RequestHandler => {
 		const result = schema.safeParse(req.body);
 
 		if (!result.success) {
-			res.status(StatusCode.BadRequest).json({
-				success: false,
-				message: "Validation failed",
-				error: result.error.issues,
-			} satisfies ApiResponse);
+			res.status(StatusCode.BadRequest).json(errorResponse("Validation failed", result.error.issues));
 			return;
 		}
 

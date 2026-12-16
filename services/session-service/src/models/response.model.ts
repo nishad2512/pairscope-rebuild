@@ -1,7 +1,15 @@
-export type ApiResponse<T = undefined> =
-    | ({ success: true } & (T extends undefined ? object : { data: T }))
-    | { success: false; message: string; error?: readonly unknown[] };
-
-export function successResponse<T>(data: T): { success: true; data: T } {
-    return { success: true, data };
+export interface SuccessResponse<T> {
+    success: true;
+    message: string;
+    data: T;
+    errors: null;
 }
+
+export interface ErrorResponse {
+    success: false;
+    message: string;
+    data: null;
+    errors: readonly unknown[] | null;
+}
+
+export type ApiResponse<T> = SuccessResponse<T> | ErrorResponse;

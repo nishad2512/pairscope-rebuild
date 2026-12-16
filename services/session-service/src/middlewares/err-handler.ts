@@ -1,4 +1,4 @@
-import type { ApiResponse } from "@/models/response.model";
+import { errorResponse } from "@/mappers/response.mapper";
 import { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
 import AppError from "../utils/AppError";
@@ -38,7 +38,7 @@ const errHandler: ErrorRequestHandler = (error, _req, res, next) => {
 	}
 	if (status >= StatusCode.InternalServerError)
 		console.error("Service request failed", failure.name || "UnknownError");
-	return res.status(status).json({ success: false, message } satisfies ApiResponse);
+	return res.status(status).json(errorResponse(message, error instanceof ZodError ? error.issues : null));
 };
 
 export default errHandler;

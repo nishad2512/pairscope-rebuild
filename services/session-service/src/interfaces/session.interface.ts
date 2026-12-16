@@ -1,10 +1,11 @@
+import type { ParticipantResponse } from "@/mappers/participant.mapper";
+import type { SessionResponse } from "@/mappers/session.mapper";
 import { sessions } from "@/database/models";
 import { IBaseRepository } from "./base.interface";
 import {
     CreateSessionDTO,
     UpdateSessionDTO,
 } from "@/validators/session.validator";
-import { Participant } from "./participant.interface";
 import { Request, Response } from "express";
 
 export type Session = typeof sessions.$inferSelect;
@@ -26,12 +27,12 @@ export interface ISessionService {
         key: string,
     ): Promise<{
         statusCode: number;
-        data: { session: Session; participant: Participant };
+        data: { session: SessionResponse; participant: ParticipantResponse };
     }>;
-    update(id: string, dto: UpdateSessionDTO): Promise<Session>;
-    findById(id: string): Promise<Session>;
+    update(id: string, dto: UpdateSessionDTO): Promise<SessionResponse>;
+    findById(id: string): Promise<SessionResponse>;
     delete(id: string): Promise<boolean>;
-    findByUser(userId: string): Promise<Session[]>;
+    findByUser(userId: string): Promise<SessionResponse[]>;
 }
 
 export interface ISessionController {

@@ -1,14 +1,14 @@
+import { toParticipantResponse, type ParticipantResponse } from "@/mappers/participant.mapper";
+import { toSessionResponse, type SessionResponse } from "@/mappers/session.mapper";
 import { inject, injectable } from "tsyringe";
 import { withTransaction } from "@/database/transaction-manager";
 import { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 import {
     IParticipantRepository,
-    Participant,
 } from "@/interfaces/participant.interface";
 import {
     ISessionRepository,
     ISessionService,
-    Session,
 } from "@/interfaces/session.interface";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
@@ -54,7 +54,7 @@ export class SessionService implements ISessionService {
         key: string,
     ): Promise<{
         statusCode: number;
-        data: { session: Session; participant: Participant };
+        data: { session: SessionResponse; participant: ParticipantResponse };
     }> {
         const operation = "CREATE_SESSION";
         const requestHash = this.hashRequestPayload(dto);
@@ -83,11 +83,15 @@ export class SessionService implements ISessionService {
                         "A request with this idempotency key is already in progress",
                     );
                 }
+                const stored = existing.responseBody as {
+                    session: SessionResponse;
+                    participant: ParticipantResponse;
+                };
                 return {
                     statusCode: existing.statusCode,
-                    data: existing.responseBody as {
-                        session: Session;
-                        participant: Participant;
+                    data: {
+                        session: toSessionResponse(stored.session),
+                        participant: toParticipantResponse(stored.participant),
                     },
                 };
             }
@@ -146,14 +150,14 @@ export class SessionService implements ISessionService {
             return {
                 statusCode: StatusCode.Created,
                 data: {
-                    session,
-                    participant,
+                    session: toSessionResponse(session),
+                    participant: toParticipantResponse(participant),
                 },
             };
         });
     }
 
-    async findById(id: string): Promise<Session> {
+    async findById(id: string): Promise<SessionResponse> {
         const session = await this.sessionRepo.findById(id);
         if (!session) {
             throw new AppError(
@@ -162,14 +166,14 @@ export class SessionService implements ISessionService {
             );
         }
 
-        return session;
+        return toSessionResponse(session);
     }
 
-    async findByUser(userId: string): Promise<Session[]> {
-        return await this.sessionRepo.getSessionByUser(userId);
+    async findByUser(userId: string): Promise<SessionResponse[]> {
+        return (await this.sessionRepo.getSessionByUser(userId)).map(toSessionResponse);
     }
 
-    async update(id: string, dto: UpdateSessionDTO): Promise<Session> {
+    async update(id: string, dto: UpdateSessionDTO): Promise<SessionResponse> {
         const session = await this.sessionRepo.update(id, dto);
         if (!session) {
             throw new AppError(
@@ -178,7 +182,7 @@ export class SessionService implements ISessionService {
             );
         }
 
-        return session;
+        return toSessionResponse(session);
     }
 
     async delete(id: string): Promise<boolean> {
