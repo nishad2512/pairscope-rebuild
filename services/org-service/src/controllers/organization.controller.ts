@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
+import { orgTokens } from "@/utils/injection-tokens";
 import type {
 	IOrganizationController,
 	IOrganizationService,
@@ -12,7 +13,7 @@ import { orgParamsSchema } from "@/validators/organization.validator";
 @injectable()
 export class OrganizationController implements IOrganizationController {
 	constructor(
-		@inject("IOrganizationService")
+		@inject(orgTokens.organizationService)
 		private readonly service: IOrganizationService,
 	) {}
 

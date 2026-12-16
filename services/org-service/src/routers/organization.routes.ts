@@ -1,6 +1,7 @@
 import "@/utils/container";
 import { Router } from "express";
 import { container } from "tsyringe";
+import { orgTokens } from "@/utils/injection-tokens";
 import type { IOrganizationController } from "@/interfaces/organization.interface";
 import { getUser } from "@/middlewares/auth.middleware";
 import validate from "@/middlewares/validation";
@@ -11,7 +12,7 @@ import {
 
 const router = Router();
 const controller = container.resolve<IOrganizationController>(
-	"IOrganizationController",
+	orgTokens.organizationController,
 );
 
 router.use(getUser);

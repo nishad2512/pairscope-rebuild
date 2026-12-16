@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { inject, injectable } from "tsyringe";
+import { orgTokens } from "@/utils/injection-tokens";
 import { withTransaction } from "@/database/transaction-manager";
 import type { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 import type { IMembershipRepository } from "@/interfaces/membership.interface";
@@ -30,11 +31,11 @@ interface CreatedOrganization {
 @injectable()
 export class OrganizationService implements IOrganizationService {
 	constructor(
-		@inject("IOrganizationRepository")
+		@inject(orgTokens.organizationRepository)
 		private readonly orgRepo: IOrganizationRepository,
-		@inject("IMembershipRepository")
+		@inject(orgTokens.membershipRepository)
 		private readonly membershipRepo: IMembershipRepository,
-		@inject("IIdempotencyRepository")
+		@inject(orgTokens.idempotencyRepository)
 		private readonly idempotencyRepo: IIdempotencyRepository,
 	) {}
 

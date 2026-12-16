@@ -1,5 +1,6 @@
 import "reflect-metadata";
 import { container } from "tsyringe";
+import { orgTokens } from "@/utils/injection-tokens";
 import { OrganizationController } from "@/controllers/organization.controller";
 import type { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 import type { IMembershipRepository } from "@/interfaces/membership.interface";
@@ -14,22 +15,22 @@ import { OrganizationRepository } from "@/repositories/organization.repository";
 import { OrganizationService } from "@/services/organization.service";
 
 container.registerSingleton<IIdempotencyRepository>(
-	"IIdempotencyRepository",
+	orgTokens.idempotencyRepository,
 	IdempotencyRepository,
 );
 container.registerSingleton<IMembershipRepository>(
-	"IMembershipRepository",
+	orgTokens.membershipRepository,
 	MembershipRepository,
 );
 container.registerSingleton<IOrganizationRepository>(
-	"IOrganizationRepository",
+	orgTokens.organizationRepository,
 	OrganizationRepository,
 );
 container.registerSingleton<IOrganizationService>(
-	"IOrganizationService",
+	orgTokens.organizationService,
 	OrganizationService,
 );
 container.registerSingleton<IOrganizationController>(
-	"IOrganizationController",
+	orgTokens.organizationController,
 	OrganizationController,
 );
