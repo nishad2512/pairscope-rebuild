@@ -130,6 +130,43 @@ app.use(
     }),
 );
 
+app.use("/api/organizations", verifyUser, requireRegister);
+
+app.use(
+    createProxyMiddleware({
+        target: process.env.ORG_SERVICE_URL ?? "http://org-service:3003",
+        pathFilter: "/api/organizations",
+        changeOrigin: true,
+        pathRewrite: { "^/api": "" },
+        proxyTimeout: 10_000,
+        timeout: 10_000,
+        on: {
+            proxyReq: (proxyReq, req: Request, _res) => {
+                proxyReq.removeHeader("x-user-payload");
+                proxyReq.removeHeader("x-gateway-timestamp");
+                proxyReq.removeHeader("x-gateway-signature");
+                proxyReq.removeHeader("authorization");
+                if (req.user) {
+                    const payload = JSON.stringify(req.user);
+                    const timestamp = Date.now().toString();
+                    const url = req.url.replace(/^\/api/, "");
+                    const signature = createHmac(
+                        "sha256",
+                        process.env.ACCESS_SECRET!,
+                    )
+                        .update(
+                            `gateway-request\n${timestamp}\n${req.method}\n${url}\n${payload}`,
+                        )
+                        .digest("hex");
+                    proxyReq.setHeader("x-user-payload", payload);
+                    proxyReq.setHeader("x-gateway-timestamp", timestamp);
+                    proxyReq.setHeader("x-gateway-signature", signature);
+                }
+            },
+        },
+    }),
+);
+
 app.use((_req, res) =>
     res
         .status(StatusCode.NotFound)
