@@ -30,14 +30,14 @@ jobs:
             - name: Validate Commits with commitlint
               uses: wagoid/commitlint-github-action@v6
               with:
-                  configFile: ./commitlint.config.js
+                  configFile: ./commitlint.config.mjs
 
     lint-and-test:
         runs-on: ubuntu-latest
         strategy:
             fail-fast: false
             matrix:
-                service: [user-service]
+                service: [user-service, session-service]
 
         steps:
             - name: Checkout repository

@@ -71,6 +71,20 @@ services:
             postgres:
                 condition: service_healthy
 
+    session-service:
+        build:
+            context: .
+            dockerfile: ./services/session-service/Dockerfile
+        container_name: session-service
+        environment:
+            SESSION_DB_URL: ${USER_DB_URL:?USER_DB_URL must be set in Doppler}
+            ACCESS_SECRET: ${ACCESS_SECRET:?Run Compose through doppler run}
+        expose: ["3002"]
+        networks: [backend]
+        depends_on:
+            postgres:
+                condition: service_healthy
+
 networks:
     backend:
         internal: true
