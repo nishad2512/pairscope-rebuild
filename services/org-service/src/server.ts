@@ -6,7 +6,7 @@ import { StatusCode } from "@/utils/StatusEnum";
 import { errorResponse } from "@/mappers/response.mapper";
 
 const app = express();
-const port = process.env.PORT || 3002;
+const port = process.env.PORT || 3003;
 
 app.use(express.json());
 
