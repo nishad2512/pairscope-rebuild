@@ -10,3 +10,33 @@ export interface IOrganizationRepository extends IBaseRepository<
     OrganizationInsert,
     OrganizationUpdate
 > {}
+
+export interface IOrganizationService {
+    create(
+        dto: CreateOrgDTO,
+        userId: string,
+        key: string,
+    ): Promise<{
+        statusCode: number;
+        data: {
+            organization: OrganizationResponse;
+            membership: MembershipResponse;
+        };
+    }>;
+    update(
+        id: string,
+        userId: string,
+        dto: UpdateOrgDTO,
+    ): Promise<OrganizationResponse>;
+    findById(id: string, userId: string): Promise<OrganizationResponse>;
+    delete(id: string, userId: string): Promise<boolean>;
+    findByUser(userId: string): Promise<OrganizationResponse[]>;
+}
+
+export interface IOrganizationController {
+    create(req: Request, res: Response): Promise<void>;
+    update(req: Request, res: Response): Promise<void>;
+    delete(req: Request, res: Response): Promise<void>;
+    session(req: Request, res: Response): Promise<void>;
+    sessionByUser(req: Request, res: Response): Promise<void>;
+}
