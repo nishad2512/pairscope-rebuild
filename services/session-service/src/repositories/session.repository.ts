@@ -18,14 +18,22 @@ export class SessionRepository
         super(sessions, sessions.id);
     }
 
-    async updateOwned(id: string, ownerId: string, dto: UpdateSessionDTO): Promise<Session | null> {
-        const [row] = await db.update(sessions).set(dto)
-            .where(and(eq(sessions.id, id), eq(sessions.creatorId, ownerId))).returning();
+    async updateOwned(
+        id: string,
+        ownerId: string,
+        dto: UpdateSessionDTO,
+    ): Promise<Session | null> {
+        const [row] = await db
+            .update(sessions)
+            .set(dto)
+            .where(and(eq(sessions.id, id), eq(sessions.creatorId, ownerId)))
+            .returning();
         return row ?? null;
     }
 
     async deleteOwned(id: string, ownerId: string): Promise<boolean> {
-        const rows = await db.delete(sessions)
+        const rows = await db
+            .delete(sessions)
             .where(and(eq(sessions.id, id), eq(sessions.creatorId, ownerId)))
             .returning({ id: sessions.id });
         return rows.length > 0;

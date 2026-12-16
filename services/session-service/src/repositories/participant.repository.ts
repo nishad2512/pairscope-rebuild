@@ -20,8 +20,16 @@ export class ParticipantRepository
         super(participants, participants.id);
     }
     async hasParticipant(sessionId: string, userId: string): Promise<boolean> {
-        const [row] = await db.select({ id: participants.id }).from(participants)
-            .where(and(eq(participants.sessionId, sessionId), eq(participants.userId, userId))).limit(1);
+        const [row] = await db
+            .select({ id: participants.id })
+            .from(participants)
+            .where(
+                and(
+                    eq(participants.sessionId, sessionId),
+                    eq(participants.userId, userId),
+                ),
+            )
+            .limit(1);
         return row !== undefined;
     }
 }

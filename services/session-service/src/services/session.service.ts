@@ -1,11 +1,15 @@
-import { toParticipantResponse, type ParticipantResponse } from "@/mappers/participant.mapper";
-import { toSessionResponse, type SessionResponse } from "@/mappers/session.mapper";
+import {
+    toParticipantResponse,
+    type ParticipantResponse,
+} from "@/mappers/participant.mapper";
+import {
+    toSessionResponse,
+    type SessionResponse,
+} from "@/mappers/session.mapper";
 import { inject, injectable } from "tsyringe";
 import { withTransaction } from "@/database/transaction-manager";
 import { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
-import {
-    IParticipantRepository,
-} from "@/interfaces/participant.interface";
+import { IParticipantRepository } from "@/interfaces/participant.interface";
 import {
     ISessionRepository,
     ISessionService,
@@ -21,9 +25,12 @@ import { createHash } from "node:crypto";
 @injectable()
 export class SessionService implements ISessionService {
     constructor(
-        @inject("ISessionRepository") private readonly sessionRepo: ISessionRepository,
-        @inject("IIdempotencyRepository") private readonly idempotencyRepo: IIdempotencyRepository,
-        @inject("IParticipantRepository") private readonly participantRepo: IParticipantRepository,
+        @inject("ISessionRepository")
+        private readonly sessionRepo: ISessionRepository,
+        @inject("IIdempotencyRepository")
+        private readonly idempotencyRepo: IIdempotencyRepository,
+        @inject("IParticipantRepository")
+        private readonly participantRepo: IParticipantRepository,
     ) {}
 
     protected hashRequestPayload(payload: unknown): string {
@@ -159,40 +166,58 @@ export class SessionService implements ISessionService {
 
     private async getSession(id: string) {
         const session = await this.sessionRepo.findById(id);
-        if (!session) throw new AppError(StatusCode.NotFound, "Session not found");
+        if (!session)
+            throw new AppError(StatusCode.NotFound, "Session not found");
         return session;
     }
 
     private async requireOwner(id: string, userId: string): Promise<void> {
         const session = await this.getSession(id);
         if (session.creatorId !== userId) {
-            throw new AppError(StatusCode.Forbidden, "Only the session owner can modify it");
+            throw new AppError(
+                StatusCode.Forbidden,
+                "Only the session owner can modify it",
+            );
         }
     }
 
     async findById(id: string, userId: string): Promise<SessionResponse> {
         const session = await this.getSession(id);
-        if (session.creatorId !== userId && !(await this.participantRepo.hasParticipant(id, userId))) {
-            throw new AppError(StatusCode.Forbidden, "You do not have access to this session");
+        if (
+            session.creatorId !== userId &&
+            !(await this.participantRepo.hasParticipant(id, userId))
+        ) {
+            throw new AppError(
+                StatusCode.Forbidden,
+                "You do not have access to this session",
+            );
         }
         return toSessionResponse(session);
     }
 
     async findByUser(userId: string): Promise<SessionResponse[]> {
-        return (await this.sessionRepo.getSessionByUser(userId)).map(toSessionResponse);
+        return (await this.sessionRepo.getSessionByUser(userId)).map(
+            toSessionResponse,
+        );
     }
 
-    async update(id: string, userId: string, dto: UpdateSessionDTO): Promise<SessionResponse> {
+    async update(
+        id: string,
+        userId: string,
+        dto: UpdateSessionDTO,
+    ): Promise<SessionResponse> {
         await this.requireOwner(id, userId);
         const session = await this.sessionRepo.updateOwned(id, userId, dto);
-        if (!session) throw new AppError(StatusCode.NotFound, "Session not found");
+        if (!session)
+            throw new AppError(StatusCode.NotFound, "Session not found");
         return toSessionResponse(session);
     }
 
     async delete(id: string, userId: string): Promise<boolean> {
         await this.requireOwner(id, userId);
         const deleted = await this.sessionRepo.deleteOwned(id, userId);
-        if (!deleted) throw new AppError(StatusCode.NotFound, "Session not found");
+        if (!deleted)
+            throw new AppError(StatusCode.NotFound, "Session not found");
         return deleted;
     }
 }

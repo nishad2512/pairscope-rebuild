@@ -18,7 +18,9 @@ export class SessionController implements ISessionController {
         const userId = req.user!.userId;
         const key = req.headers["idempotency-key"] as string;
         if (!key) {
-            res.status(StatusCode.BadRequest).json(errorResponse("Idempotency key is not assigned to the request"));
+            res.status(StatusCode.BadRequest).json(
+                errorResponse("Idempotency key is not assigned to the request"),
+            );
         } else {
             const result = await this.serv.create(req.body, userId, key);
 
@@ -30,7 +32,11 @@ export class SessionController implements ISessionController {
 
     async update(req: Request, res: Response): Promise<void> {
         const { sessionId } = sessionParamsSchema.parse(req.params);
-        const result = await this.serv.update(sessionId, req.user!.userId, req.body);
+        const result = await this.serv.update(
+            sessionId,
+            req.user!.userId,
+            req.body,
+        );
 
         res.status(StatusCode.Ok).json(
             successResponse("Session updated successfully", result),
@@ -41,7 +47,11 @@ export class SessionController implements ISessionController {
         const { sessionId } = sessionParamsSchema.parse(req.params);
         const result = await this.serv.delete(sessionId, req.user!.userId);
 
-        res.status(StatusCode.Ok).json(successResponse("Session deleted successfully", { deleted: result }));
+        res.status(StatusCode.Ok).json(
+            successResponse("Session deleted successfully", {
+                deleted: result,
+            }),
+        );
     }
 
     async session(req: Request, res: Response): Promise<void> {

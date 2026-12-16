@@ -21,7 +21,9 @@ export const participants = pgTable(
     "session_participants",
     {
         id: uuid().primaryKey().defaultRandom(),
-        sessionId: uuid().notNull().references(() => sessions.id, { onDelete: "cascade" }),
+        sessionId: uuid()
+            .notNull()
+            .references(() => sessions.id, { onDelete: "cascade" }),
         userId: uuid(),
         displayName: text("display_name").notNull(),
         role: roleEnum().notNull(),

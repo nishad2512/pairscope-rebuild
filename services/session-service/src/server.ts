@@ -16,4 +16,6 @@ app.use((_req, res) => {
 });
 app.use(errHandler);
 
-app.listen(port, () => console.log(`Session service listening on port ${port}`));
+app.listen(port, () =>
+    console.log(`Session service listening on port ${port}`),
+);
