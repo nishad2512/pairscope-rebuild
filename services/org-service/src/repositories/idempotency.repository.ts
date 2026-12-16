@@ -25,23 +25,19 @@ export class IdempotencyRepository
 		data: IdempotencyInsert,
 		tx: Transaction,
 	): Promise<Idempotency | null> {
-		const [row] = await tx
-			.insert(idempotencyKeys)
-			.values(data)
-			.onConflictDoUpdate({
-				target: [
-					idempotencyKeys.userId,
-					idempotencyKeys.operation,
-					idempotencyKeys.key,
-				],
-				set: {
-					requestHash: data.requestHash,
-					expiresAt: data.expiresAt,
-					statusCode: null,
-					responseBody: null,
-				},
-				setWhere: sql`${idempotencyKeys.expiresAt} <= (statement_timestamp() AT TIME ZONE 'UTC')`,
-			})
+        await tx.delete(idempotencyKeys).where(and(
+            eq(idempotencyKeys.userId, data.userId),
+            eq(idempotencyKeys.operation, data.operation),
+            eq(idempotencyKeys.key, data.key),
+            sql`${idempotencyKeys.expiresAt} <= (statement_timestamp() AT TIME ZONE 'UTC')`,
+        ));
+
+        const [row] = await tx
+            .insert(idempotencyKeys)
+            .values(data)
+            .onConflictDoNothing({
+                target: [idempotencyKeys.userId, idempotencyKeys.operation, idempotencyKeys.key],
+            })
 			.returning();
 		return row ?? null;
 	}
