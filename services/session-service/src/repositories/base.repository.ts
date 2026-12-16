@@ -1,6 +1,6 @@
 import { db } from "@/config/db";
 import { Transaction } from "@/database/types";
-import { IBaseRepository } from "@/interfaces/baseRepo.interface";
+import { IBaseRepository } from "@/interfaces/base.interface";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
 import { eq } from "drizzle-orm";

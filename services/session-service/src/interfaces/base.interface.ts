@@ -6,3 +6,14 @@ export interface IBaseRepository<TEntity, TCreate, TUpdate, TId = string> {
     update(id: TId, data: TUpdate, tx?: Transaction): Promise<TEntity | null>;
     delete(id: TId, tx?: Transaction): Promise<boolean>;
 }
+
+export interface AccessPayload {
+    userId: string;
+    role?: string;
+    tokenVersion?: number;
+    jti?: string;
+    authEpoch?: string;
+    sessionId?: string;
+    iat?: number;
+    exp?: number;
+}

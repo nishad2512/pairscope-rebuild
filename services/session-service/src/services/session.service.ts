@@ -1,31 +1,163 @@
-// import { Participant } from "@/interfaces/participant.interface";
-// import { ISessionService, Session } from "@/interfaces/session.interface";
-// import { SessionRepository } from "@/repositories/session.repository";
-// import { CreateSessionDTO, UpdateSessionDTO } from "@/validators/session.validator";
+import { withTransaction } from "@/database/transaction-manager";
+import { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
+import {
+    IParticipantRepository,
+    Participant,
+} from "@/interfaces/participant.interface";
+import {
+    ISessionRepository,
+    ISessionService,
+    Session,
+} from "@/interfaces/session.interface";
+import AppError from "@/utils/AppError";
+import { StatusCode } from "@/utils/StatusEnum";
+import {
+    CreateSessionDTO,
+    UpdateSessionDTO,
+} from "@/validators/session.validator";
+import { createHash } from "node:crypto";
 
-// export class SessionService implements ISessionService {
-//     constructor(private readonly sessionRepo: SessionRepository) {}
+export class SessionService implements ISessionService {
+    constructor(
+        private readonly sessionRepo: ISessionRepository,
+        private readonly idempotencyRepo: IIdempotencyRepository,
+        private readonly participantRepo: IParticipantRepository,
+    ) {}
 
-//     async create(
-//         dto: CreateSessionDTO,
-//         userId: string,
-//     ): Promise<{ session: Session; participant: Participant }> {
+    protected hashRequestPayload(payload: unknown): string {
+        const canonicalize = (value: unknown): unknown => {
+            if (value instanceof Date) return value.toISOString();
+            if (Array.isArray(value)) return value.map(canonicalize);
+            if (value !== null && typeof value === "object") {
+                return Object.keys(value)
+                    .sort()
+                    .reduce<Record<string, unknown>>((acc, key) => {
+                        const val = (value as Record<string, unknown>)[key];
+                        if (val !== undefined) {
+                            acc[key] = canonicalize(val);
+                        }
+                        return acc;
+                    }, {});
+            }
+            return value;
+        };
+
+        const normalized = JSON.stringify(canonicalize(payload));
+        return createHash("sha256").update(normalized).digest("hex");
+    }
+
+    async create(
+        dto: CreateSessionDTO,
+        userId: string,
+        key: string,
+    ): Promise<{
+        statusCode: number;
+        data: { session: Session; participant: Participant };
+    }> {
+        const operation = "CREATE_SESSION";
+        const requestHash = this.hashRequestPayload(dto);
+        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+        return await withTransaction(async (tx) => {
+            const existing = await this.idempotencyRepo.findByKey(
+                key,
+                userId,
+                operation,
+            );
+
+            if (existing) {
+                if (existing.requestHash !== requestHash) {
+                    throw new AppError(
+                        StatusCode.BadRequest,
+                        "Idempotency key cannot be reused with a different request payload",
+                    );
+                }
+                if (
+                    existing.statusCode === null ||
+                    existing.responseBody === null
+                ) {
+                    throw new AppError(
+                        StatusCode.Conflict,
+                        "A request with this idempotency key is already in progress",
+                    );
+                }
+                return {
+                    statusCode: existing.statusCode,
+                    data: existing.responseBody as {
+                        session: Session;
+                        participant: Participant;
+                    },
+                };
+            }
+
+            const keyRecord = await this.idempotencyRepo.create(
+                {
+                    key: key,
+                    userId,
+                    operation,
+                    requestHash,
+                    expiresAt,
+                },
+                tx,
+            );
+
+            const scheduledAt = dto.scheduledAt ?? null;
+            const status = scheduledAt ? "SCHEDULED" : "LIVE";
+            const startedAt = status === "LIVE" ? new Date() : null;
+
+            const session = await this.sessionRepo.create(
+                {
+                    title: dto.title,
+                    description: dto.description ?? null,
+                    creatorId: userId,
+                    orgId: dto.orgId ?? null,
+                    sessionType: dto.sessionType,
+                    language: dto.language,
+                    questionId: dto.questionId ?? null,
+                    scheduledAt,
+                    startedAt,
+                    status,
+                    expiresAt: dto.expiresAt ?? null,
+                },
+                tx,
+            );
+
+            const participant = await this.participantRepo.create(
+                {
+                    sessionId: session.id!,
+                    userId,
+                    displayName: "creator",
+                    role: "OWNER",
+                },
+                tx,
+            );
+
+            await this.idempotencyRepo.update(
+                keyRecord.id,
+                {
+                    statusCode: StatusCode.Created,
+                    responseBody: { session, participant },
+                },
+                tx,
+            );
+
+            return {
+                statusCode: StatusCode.Created,
+                data: {
+                    session,
+                    participant,
+                },
+            };
+        });
+    }
+
+    async findById(id: string): Promise<Session> {
         
-//     }
+    }
 
-//     async findById(id: string): Promise<Session> {
-        
-//     }
+    async findByUser(userId: string): Promise<Session> {}
 
-//     async findByUser(userId: string): Promise<Session> {
-        
-//     }
+    async update(dto: UpdateSessionDTO): Promise<Session> {}
 
-//     async update(dto: UpdateSessionDTO): Promise<Session> {
-        
-//     }
-
-//     async delete(id: string): Promise<boolean> {
-        
-//     }
-// }
+    async delete(id: string): Promise<boolean> {}
+}

@@ -1,5 +1,5 @@
 import { participants } from "@/database/models";
-import { IBaseRepository } from "./baseRepo.interface";
+import { IBaseRepository } from "./base.interface";
 
 export type Participant = typeof participants.$inferSelect;
 export type ParticipantInsert = typeof participants.$inferInsert;
