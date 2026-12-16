@@ -53,5 +53,4 @@ describe("OrganizationService - delete", () => {
 			statusCode: StatusCode.NotFound,
 		});
 	});
-
 });

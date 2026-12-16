@@ -33,14 +33,14 @@ export class IdempotencyRepository
 					idempotencyKeys.userId,
 					idempotencyKeys.operation,
 					idempotencyKeys.key,
-                ],
-                set: {
-                    requestHash: data.requestHash,
-                    expiresAt: data.expiresAt,
-                    statusCode: null,
-                    responseBody: null,
-                },
-                setWhere: sql`${idempotencyKeys.expiresAt} <= (statement_timestamp() AT TIME ZONE 'UTC')`,
+				],
+				set: {
+					requestHash: data.requestHash,
+					expiresAt: data.expiresAt,
+					statusCode: null,
+					responseBody: null,
+				},
+				setWhere: sql`${idempotencyKeys.expiresAt} <= (statement_timestamp() AT TIME ZONE 'UTC')`,
 			})
 			.returning();
 		return row ?? null;

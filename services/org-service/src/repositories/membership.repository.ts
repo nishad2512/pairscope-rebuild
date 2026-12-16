@@ -30,5 +30,4 @@ export class MembershipRepository
 			.limit(1);
 		return row !== undefined;
 	}
-
 }
