@@ -1,3 +1,4 @@
+import { inject, injectable } from "tsyringe";
 import { withTransaction } from "@/database/transaction-manager";
 import { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 import {
@@ -17,11 +18,12 @@ import {
 } from "@/validators/session.validator";
 import { createHash } from "node:crypto";
 
+@injectable()
 export class SessionService implements ISessionService {
     constructor(
-        private readonly sessionRepo: ISessionRepository,
-        private readonly idempotencyRepo: IIdempotencyRepository,
-        private readonly participantRepo: IParticipantRepository,
+        @inject("ISessionRepository") private readonly sessionRepo: ISessionRepository,
+        @inject("IIdempotencyRepository") private readonly idempotencyRepo: IIdempotencyRepository,
+        @inject("IParticipantRepository") private readonly participantRepo: IParticipantRepository,
     ) {}
 
     protected hashRequestPayload(payload: unknown): string {

@@ -1,3 +1,4 @@
+import { inject, injectable } from "tsyringe";
 import {
     ISessionController,
     ISessionService,
@@ -5,8 +6,9 @@ import {
 import { StatusCode } from "@/utils/StatusEnum";
 import { Request, Response } from "express";
 
+@injectable()
 export class SessionController implements ISessionController {
-    constructor(protected readonly serv: ISessionService) {}
+    constructor(@inject("ISessionService") protected readonly serv: ISessionService) {}
 
     async create(req: Request, res: Response): Promise<void> {
         const userId = req.user!.userId;
