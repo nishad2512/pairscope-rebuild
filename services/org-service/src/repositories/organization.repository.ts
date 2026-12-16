@@ -1,15 +1,15 @@
 import { and, eq, exists, or, sql } from "drizzle-orm";
 import { db } from "@/config/db";
+import { memberships, organizations } from "@/database/models";
 import type { Transaction } from "@/database/types";
-import type { UpdateOrgDTO } from "@/validators/organization.validator";
 import type { Organization } from "@/interfaces/organization.interface";
-import { organizations, memberships } from "@/database/models";
-import { BaseRepository } from "./base.repository";
 import {
 	IOrganizationRepository,
 	OrganizationInsert,
 	OrganizationUpdate,
 } from "@/interfaces/organization.interface";
+import type { UpdateOrgDTO } from "@/validators/organization.validator";
+import { BaseRepository } from "./base.repository";
 
 export class OrganizationRepository
 	extends BaseRepository<

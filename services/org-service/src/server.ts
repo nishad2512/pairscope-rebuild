@@ -1,11 +1,11 @@
 import "dotenv/config";
 import "reflect-metadata";
 import express from "express";
-import organizationRoutes from "@/routers/organization.routes";
-import requestLogger from "@/middlewares/request-logger";
-import errHandler from "@/middlewares/err-handler";
-import { StatusCode } from "@/utils/StatusEnum";
 import { errorResponse } from "@/mappers/response.mapper";
+import errHandler from "@/middlewares/err-handler";
+import requestLogger from "@/middlewares/request-logger";
+import organizationRoutes from "@/routers/organization.routes";
+import { StatusCode } from "@/utils/StatusEnum";
 
 const app = express();
 const port = process.env.PORT || 3003;

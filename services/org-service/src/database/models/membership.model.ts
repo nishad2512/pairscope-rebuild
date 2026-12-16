@@ -1,10 +1,10 @@
 import {
-	pgTable,
-	pgEnum,
-	uuid,
 	boolean,
+	pgEnum,
+	pgTable,
 	timestamp,
 	uniqueIndex,
+	uuid,
 } from "drizzle-orm/pg-core";
 
 import { organizations } from "./organization.model";

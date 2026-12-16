@@ -1,12 +1,12 @@
 import type { Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
-import { orgTokens } from "@/utils/injection-tokens";
 import type {
 	IOrganizationController,
 	IOrganizationService,
 } from "@/interfaces/organization.interface";
 import { successResponse } from "@/mappers/response.mapper";
 import AppError from "@/utils/AppError";
+import { orgTokens } from "@/utils/injection-tokens";
 import { StatusCode } from "@/utils/StatusEnum";
 import { orgParamsSchema } from "@/validators/organization.validator";
 

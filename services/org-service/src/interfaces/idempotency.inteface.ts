@@ -1,5 +1,5 @@
-import type { Transaction } from "@/database/types";
 import { idempotencyKeys } from "@/database/models";
+import type { Transaction } from "@/database/types";
 import { IBaseRepository } from "./base.interface";
 
 export type Idempotency = typeof idempotencyKeys.$inferSelect;

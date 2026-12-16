@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { organizations } from "@/database/models";
 import type { Transaction } from "@/database/types";
 import type { MembershipResponse } from "@/mappers/membership.mapper";
 import type { OrganizationResponse } from "@/mappers/organization.mapper";
@@ -6,7 +7,6 @@ import type {
 	CreateOrgDTO,
 	UpdateOrgDTO,
 } from "@/validators/organization.validator";
-import { organizations } from "@/database/models";
 import { IBaseRepository } from "./base.interface";
 
 export type Organization = typeof organizations.$inferSelect;

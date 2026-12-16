@@ -1,12 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/config/db";
 import { memberships } from "@/database/models";
-import { BaseRepository } from "./base.repository";
 import {
 	IMembershipRepository,
 	MembershipInsert,
 	MembershipUpdate,
 } from "@/interfaces/membership.interface";
+import { BaseRepository } from "./base.repository";
 
 export class MembershipRepository
 	extends BaseRepository<typeof memberships, MembershipInsert, MembershipUpdate>

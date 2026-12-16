@@ -8,7 +8,7 @@ if (!databaseUrl) throw new Error("ORG_DB_URL is required");
 new URL(databaseUrl);
 
 const pool = new Pool({
-    connectionString: databaseUrl,
+	connectionString: databaseUrl,
 });
 
 export const db = drizzle(pool, { schema });

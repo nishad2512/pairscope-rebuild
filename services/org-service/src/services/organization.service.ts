@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { inject, injectable } from "tsyringe";
-import { orgTokens } from "@/utils/injection-tokens";
 import { withTransaction } from "@/database/transaction-manager";
 import type { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 import type { IMembershipRepository } from "@/interfaces/membership.interface";
@@ -9,14 +8,15 @@ import type {
 	IOrganizationService,
 } from "@/interfaces/organization.interface";
 import {
-	toMembershipResponse,
 	type MembershipResponse,
+	toMembershipResponse,
 } from "@/mappers/membership.mapper";
 import {
-	toOrganizationResponse,
 	type OrganizationResponse,
+	toOrganizationResponse,
 } from "@/mappers/organization.mapper";
 import AppError from "@/utils/AppError";
+import { orgTokens } from "@/utils/injection-tokens";
 import { StatusCode } from "@/utils/StatusEnum";
 import type {
 	CreateOrgDTO,
@@ -39,7 +39,17 @@ export class OrganizationService implements IOrganizationService {
 		private readonly idempotencyRepo: IIdempotencyRepository,
 	) {}
 
-	async create(dto: CreateOrgDTO, userId: string, key: string) {
+	async create(
+		dto: CreateOrgDTO,
+		userId: string,
+		key: string,
+	): Promise<{
+		statusCode: number;
+		data: {
+			organization: OrganizationResponse;
+			membership: MembershipResponse;
+		};
+	}> {
 		const operation = "CREATE_ORGANIZATION";
 		const { name, slug } = dto;
 		const requestHash = createHash("sha256")
@@ -127,7 +137,7 @@ export class OrganizationService implements IOrganizationService {
 		}
 	}
 
-	async findById(id: string, userId: string) {
+	async findById(id: string, userId: string): Promise<OrganizationResponse> {
 		const org = await this.getOrganization(id);
 		if (
 			org.ownerId !== userId &&
@@ -141,18 +151,22 @@ export class OrganizationService implements IOrganizationService {
 		return toOrganizationResponse(org);
 	}
 
-	async findByUser(userId: string) {
+	async findByUser(userId: string): Promise<OrganizationResponse[]> {
 		return (await this.orgRepo.findByUser(userId)).map(toOrganizationResponse);
 	}
 
-	async update(id: string, userId: string, dto: UpdateOrgDTO) {
+	async update(
+		id: string,
+		userId: string,
+		dto: UpdateOrgDTO,
+	): Promise<OrganizationResponse> {
 		await this.requireOwner(id, userId);
 		const org = await this.orgRepo.updateOwned(id, userId, dto);
 		if (!org) throw new AppError(StatusCode.NotFound, "Organization not found");
 		return toOrganizationResponse(org);
 	}
 
-	async delete(id: string, userId: string) {
+	async delete(id: string, userId: string): Promise<boolean> {
 		await this.requireOwner(id, userId);
 		return withTransaction(async (tx) => {
 			if (!(await this.orgRepo.deleteOwned(id, userId, tx))) {

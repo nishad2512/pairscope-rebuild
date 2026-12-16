@@ -1,6 +1,6 @@
-import { errorResponse } from "@/mappers/response.mapper";
 import { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
+import { errorResponse } from "@/mappers/response.mapper";
 import AppError from "../utils/AppError";
 import { StatusCode } from "../utils/StatusEnum";
 
