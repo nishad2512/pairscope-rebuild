@@ -1,0 +1,1 @@
+ALTER TABLE "session_participants" ADD CONSTRAINT "session_participants_sessionId_session_id_fk" FOREIGN KEY ("sessionId") REFERENCES "public"."session"("id") ON DELETE cascade ON UPDATE no action;

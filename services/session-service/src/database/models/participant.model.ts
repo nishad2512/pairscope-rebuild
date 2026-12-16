@@ -7,6 +7,8 @@ import {
     unique,
 } from "drizzle-orm/pg-core";
 
+import { sessions } from "./session.model";
+
 export const roleEnum = pgEnum("participant_role", [
     "INTERVIEWER",
     "CANDIDATE",
@@ -19,7 +21,7 @@ export const participants = pgTable(
     "session_participants",
     {
         id: uuid().primaryKey().defaultRandom(),
-        sessionId: uuid().notNull(),
+        sessionId: uuid().notNull().references(() => sessions.id, { onDelete: "cascade" }),
         userId: uuid(),
         displayName: text("display_name").notNull(),
         role: roleEnum().notNull(),
