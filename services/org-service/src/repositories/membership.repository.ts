@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/config/db";
+import type { Transaction } from "@/database/types";
 import { memberships } from "@/database/models";
 import { BaseRepository } from "./base.repository";
 import {
@@ -29,5 +30,9 @@ export class MembershipRepository
 			)
 			.limit(1);
 		return row !== undefined;
+	}
+
+	async deleteByOrganization(orgId: string, tx: Transaction): Promise<void> {
+		await tx.delete(memberships).where(eq(memberships.orgId, orgId));
 	}
 }

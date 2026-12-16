@@ -158,6 +158,7 @@ export class OrganizationService implements IOrganizationService {
 			if (!(await this.orgRepo.deleteOwned(id, userId, tx))) {
 				throw new AppError(StatusCode.NotFound, "Organization not found");
 			}
+			await this.membershipRepo.deleteByOrganization(id, tx);
 			return true;
 		});
 	}

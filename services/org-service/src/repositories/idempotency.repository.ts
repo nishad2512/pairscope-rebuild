@@ -7,7 +7,7 @@ import {
 	IdempotencyUpdate,
 } from "@/interfaces/idempotency.inteface";
 import type { Transaction } from "@/database/types";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 export class IdempotencyRepository
 	extends BaseRepository<
@@ -25,17 +25,6 @@ export class IdempotencyRepository
 		data: IdempotencyInsert,
 		tx: Transaction,
 	): Promise<Idempotency | null> {
-		await tx
-			.delete(idempotencyKeys)
-			.where(
-				and(
-					eq(idempotencyKeys.userId, data.userId),
-					eq(idempotencyKeys.operation, data.operation),
-					eq(idempotencyKeys.key, data.key),
-					sql`${idempotencyKeys.expiresAt} <= (statement_timestamp() AT TIME ZONE 'UTC')`,
-				),
-			);
-
 		const [row] = await tx
 			.insert(idempotencyKeys)
 			.values(data)

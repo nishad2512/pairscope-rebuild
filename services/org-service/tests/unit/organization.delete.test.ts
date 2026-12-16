@@ -15,23 +15,25 @@ describe("OrganizationService - delete", () => {
 		context = setupOrganizationService();
 	});
 
-	it("deletes the organization through the owner-scoped repository method", async () => {
-		const { service, orgRepo, tx } = context;
+	it("uses the same transaction for the owner-scoped delete and membership cleanup", async () => {
+		const { service, orgRepo, memberRepo, tx } = context;
 		orgRepo.findById.mockResolvedValue(organization);
 		orgRepo.deleteOwned.mockResolvedValue(true);
 
 		await expect(service.delete(orgId, ownerId)).resolves.toBe(true);
 		expect(orgRepo.deleteOwned).toHaveBeenCalledWith(orgId, ownerId, tx);
+		expect(memberRepo.deleteByOrganization).toHaveBeenCalledWith(orgId, tx);
 	});
 
 	it("rejects a non-owner without deleting", async () => {
-		const { service, orgRepo } = context;
+		const { service, orgRepo, memberRepo } = context;
 		orgRepo.findById.mockResolvedValue(organization);
 
 		await expect(service.delete(orgId, memberId)).rejects.toMatchObject({
 			statusCode: StatusCode.Forbidden,
 		});
 		expect(orgRepo.deleteOwned).not.toHaveBeenCalled();
+		expect(memberRepo.deleteByOrganization).not.toHaveBeenCalled();
 	});
 
 	it("returns not found for a missing organization", async () => {
@@ -44,13 +46,24 @@ describe("OrganizationService - delete", () => {
 		expect(orgRepo.deleteOwned).not.toHaveBeenCalled();
 	});
 
-	it("returns not found when no organization row was deleted", async () => {
-		const { service, orgRepo } = context;
+	it("leaves memberships alone if no organization row was deleted", async () => {
+		const { service, orgRepo, memberRepo } = context;
 		orgRepo.findById.mockResolvedValue(organization);
 		orgRepo.deleteOwned.mockResolvedValue(false);
 
 		await expect(service.delete(orgId, ownerId)).rejects.toMatchObject({
 			statusCode: StatusCode.NotFound,
 		});
+		expect(memberRepo.deleteByOrganization).not.toHaveBeenCalled();
+	});
+
+	it("propagates a membership cleanup failure to the transaction wrapper", async () => {
+		const { service, orgRepo, memberRepo } = context;
+		orgRepo.findById.mockResolvedValue(organization);
+		orgRepo.deleteOwned.mockResolvedValue(true);
+		const error = new Error("Membership cleanup failed");
+		memberRepo.deleteByOrganization.mockRejectedValue(error);
+
+		await expect(service.delete(orgId, ownerId)).rejects.toBe(error);
 	});
 });
