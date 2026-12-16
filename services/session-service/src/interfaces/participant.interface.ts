@@ -9,4 +9,6 @@ export interface IParticipantRepository extends IBaseRepository<
     Participant,
     ParticipantInsert,
     ParticipantUpdate
-> {}
+> {
+    hasParticipant(sessionId: string, userId: string): Promise<boolean>;
+}

@@ -17,6 +17,8 @@ export interface ISessionRepository extends IBaseRepository<
     SessionInsert,
     SessionUpdate
 > {
+    updateOwned(id: string, ownerId: string, dto: UpdateSessionDTO): Promise<Session | null>;
+    deleteOwned(id: string, ownerId: string): Promise<boolean>;
     getSessionByUser(userId: string): Promise<Session[]>;
 }
 
@@ -29,9 +31,9 @@ export interface ISessionService {
         statusCode: number;
         data: { session: SessionResponse; participant: ParticipantResponse };
     }>;
-    update(id: string, dto: UpdateSessionDTO): Promise<SessionResponse>;
-    findById(id: string): Promise<SessionResponse>;
-    delete(id: string): Promise<boolean>;
+    update(id: string, userId: string, dto: UpdateSessionDTO): Promise<SessionResponse>;
+    findById(id: string, userId: string): Promise<SessionResponse>;
+    delete(id: string, userId: string): Promise<boolean>;
     findByUser(userId: string): Promise<SessionResponse[]>;
 }
 

@@ -62,3 +62,7 @@ export const updateSessionSchema = baseSessionSchema
 
 export type CreateSessionDTO = z.infer<typeof createSessionSchema>;
 export type UpdateSessionDTO = z.infer<typeof updateSessionSchema>;
+
+export const sessionParamsSchema = z.object({
+    sessionId: z.uuid("Invalid session ID"),
+});

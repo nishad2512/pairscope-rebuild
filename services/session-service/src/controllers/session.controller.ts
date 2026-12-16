@@ -1,3 +1,4 @@
+import { sessionParamsSchema } from "@/validators/session.validator";
 import { errorResponse, successResponse } from "@/mappers/response.mapper";
 import { inject, injectable } from "tsyringe";
 import {
@@ -28,8 +29,8 @@ export class SessionController implements ISessionController {
     }
 
     async update(req: Request, res: Response): Promise<void> {
-        const sessionId = req.params.sessoinId as string;
-        const result = await this.serv.update(sessionId, req.body);
+        const { sessionId } = sessionParamsSchema.parse(req.params);
+        const result = await this.serv.update(sessionId, req.user!.userId, req.body);
 
         res.status(StatusCode.Ok).json(
             successResponse("Session updated successfully", result),
@@ -37,15 +38,15 @@ export class SessionController implements ISessionController {
     }
 
     async delete(req: Request, res: Response): Promise<void> {
-        const sessionId = req.params.sessoinId as string;
-        const result = await this.serv.delete(sessionId);
+        const { sessionId } = sessionParamsSchema.parse(req.params);
+        const result = await this.serv.delete(sessionId, req.user!.userId);
 
         res.status(StatusCode.Ok).json(successResponse("Session deleted successfully", { deleted: result }));
     }
 
     async session(req: Request, res: Response): Promise<void> {
-        const sessionId = req.params.sessoinId as string;
-        const result = await this.serv.findById(sessionId);
+        const { sessionId } = sessionParamsSchema.parse(req.params);
+        const result = await this.serv.findById(sessionId, req.user!.userId);
 
         res.status(StatusCode.Ok).json(
             successResponse("Session fetched successfully", result),

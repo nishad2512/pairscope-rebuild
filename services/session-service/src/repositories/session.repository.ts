@@ -7,7 +7,8 @@ import {
 import { BaseRepository } from "./base.repository";
 import { sessions } from "@/database/models";
 import { db } from "@/config/db";
-import { eq } from "drizzle-orm";
+import type { UpdateSessionDTO } from "@/validators/session.validator";
+import { and, eq } from "drizzle-orm";
 
 export class SessionRepository
     extends BaseRepository<typeof sessions, SessionInsert, SessionUpdate>
@@ -15,6 +16,19 @@ export class SessionRepository
 {
     constructor() {
         super(sessions, sessions.id);
+    }
+
+    async updateOwned(id: string, ownerId: string, dto: UpdateSessionDTO): Promise<Session | null> {
+        const [row] = await db.update(sessions).set(dto)
+            .where(and(eq(sessions.id, id), eq(sessions.creatorId, ownerId))).returning();
+        return row ?? null;
+    }
+
+    async deleteOwned(id: string, ownerId: string): Promise<boolean> {
+        const rows = await db.delete(sessions)
+            .where(and(eq(sessions.id, id), eq(sessions.creatorId, ownerId)))
+            .returning({ id: sessions.id });
+        return rows.length > 0;
     }
 
     async getSessionByUser(userId: string): Promise<Session[]> {

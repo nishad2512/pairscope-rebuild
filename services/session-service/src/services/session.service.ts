@@ -157,15 +157,24 @@ export class SessionService implements ISessionService {
         });
     }
 
-    async findById(id: string): Promise<SessionResponse> {
+    private async getSession(id: string) {
         const session = await this.sessionRepo.findById(id);
-        if (!session) {
-            throw new AppError(
-                StatusCode.BadRequest,
-                "Invalid session credentials",
-            );
-        }
+        if (!session) throw new AppError(StatusCode.NotFound, "Session not found");
+        return session;
+    }
 
+    private async requireOwner(id: string, userId: string): Promise<void> {
+        const session = await this.getSession(id);
+        if (session.creatorId !== userId) {
+            throw new AppError(StatusCode.Forbidden, "Only the session owner can modify it");
+        }
+    }
+
+    async findById(id: string, userId: string): Promise<SessionResponse> {
+        const session = await this.getSession(id);
+        if (session.creatorId !== userId && !(await this.participantRepo.hasParticipant(id, userId))) {
+            throw new AppError(StatusCode.Forbidden, "You do not have access to this session");
+        }
         return toSessionResponse(session);
     }
 
@@ -173,19 +182,17 @@ export class SessionService implements ISessionService {
         return (await this.sessionRepo.getSessionByUser(userId)).map(toSessionResponse);
     }
 
-    async update(id: string, dto: UpdateSessionDTO): Promise<SessionResponse> {
-        const session = await this.sessionRepo.update(id, dto);
-        if (!session) {
-            throw new AppError(
-                StatusCode.BadRequest,
-                "Invalid session credentials",
-            );
-        }
-
+    async update(id: string, userId: string, dto: UpdateSessionDTO): Promise<SessionResponse> {
+        await this.requireOwner(id, userId);
+        const session = await this.sessionRepo.updateOwned(id, userId, dto);
+        if (!session) throw new AppError(StatusCode.NotFound, "Session not found");
         return toSessionResponse(session);
     }
 
-    async delete(id: string): Promise<boolean> {
-        return await this.sessionRepo.delete(id);
+    async delete(id: string, userId: string): Promise<boolean> {
+        await this.requireOwner(id, userId);
+        const deleted = await this.sessionRepo.deleteOwned(id, userId);
+        if (!deleted) throw new AppError(StatusCode.NotFound, "Session not found");
+        return deleted;
     }
 }
