@@ -7,6 +7,8 @@ import {
     uniqueIndex,
 } from "drizzle-orm/pg-core";
 
+import { organizations } from "./organization.model";
+
 export const roleEnum = pgEnum("member_role", [
     "OWNER",
     "INTERVIEWER",
@@ -18,7 +20,7 @@ export const memberships = pgTable(
     {
         id: uuid().primaryKey().defaultRandom(),
         userId: uuid().notNull(),
-        orgId: uuid().notNull(),
+        orgId: uuid().notNull().references(() => organizations.id, { onDelete: "cascade" }),
         role: roleEnum().notNull(),
         isActive: boolean().default(true),
         createdAt: timestamp("created_at").defaultNow().notNull(),
