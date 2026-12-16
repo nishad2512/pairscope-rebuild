@@ -11,10 +11,6 @@ import { requireRegister, verifyUser } from "./middlewares/auth.middleware";
 import requestLogger from "./middlewares/request-logger";
 
 const userServiceUrl = process.env.USER_SERVICE_URL ?? "http://localhost:3001";
-const targetUrl = new URL(userServiceUrl);
-if (!["http:", "https:"].includes(targetUrl.protocol)) {
-    throw new Error("USER_SERVICE_URL must use HTTP or HTTPS");
-}
 
 const app = express();
 const httpServer = createServer(app);
