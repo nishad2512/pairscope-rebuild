@@ -1,0 +1,33 @@
+import { and, eq } from "drizzle-orm";
+import { db } from "@/config/db";
+import { memberships } from "@/database/models";
+import {
+	IMembershipRepository,
+	MembershipInsert,
+	MembershipUpdate,
+} from "@/interfaces/membership.interface";
+import { BaseRepository } from "./base.repository";
+
+export class MembershipRepository
+	extends BaseRepository<typeof memberships, MembershipInsert, MembershipUpdate>
+	implements IMembershipRepository
+{
+	constructor() {
+		super(memberships, memberships.id);
+	}
+
+	async hasActiveMember(orgId: string, userId: string): Promise<boolean> {
+		const [row] = await db
+			.select({ id: memberships.id })
+			.from(memberships)
+			.where(
+				and(
+					eq(memberships.orgId, orgId),
+					eq(memberships.userId, userId),
+					eq(memberships.isActive, true),
+				),
+			)
+			.limit(1);
+		return row !== undefined;
+	}
+}
