@@ -37,7 +37,7 @@ jobs:
         strategy:
             fail-fast: false
             matrix:
-                service: [user-service]
+                service: [user-service, session-service]
 
         steps:
             - name: Checkout repository
