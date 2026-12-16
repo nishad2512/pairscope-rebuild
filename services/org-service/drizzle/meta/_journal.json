@@ -15,6 +15,13 @@
       "when": 1797440817311,
       "tag": "0001_organizations_and_memberships",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797442010413,
+      "tag": "0002_cascade_org_memberships",
+      "breakpoints": true
     }
   ]
 }

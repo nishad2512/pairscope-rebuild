@@ -1,0 +1,1 @@
+ALTER TABLE "organization_membership" ADD CONSTRAINT "organization_membership_orgId_organizations_id_fk" FOREIGN KEY ("orgId") REFERENCES "public"."organizations"("id") ON DELETE cascade ON UPDATE no action;
