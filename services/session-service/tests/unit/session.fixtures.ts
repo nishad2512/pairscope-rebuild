@@ -2,13 +2,13 @@ import { mock } from "vitest-mock-extended";
 import type {
 	ISessionRepository,
 	Session,
-} from "@/interfaces/session.interface";
+} from "../../src/interfaces/session.interface";
 import type {
 	IParticipantRepository,
 	Participant,
-} from "@/interfaces/participant.interface";
-import type { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
-import { SessionService } from "@/services/session.service";
+} from "../../src/interfaces/participant.interface";
+import type { IIdempotencyRepository } from "../../src/interfaces/idempotency.inteface";
+import { SessionService } from "../../src/services/session.service";
 
 export const ownerId = "owner-id";
 export const participantId = "participant-id";

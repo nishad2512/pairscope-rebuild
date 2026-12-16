@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { StatusCode } from "@/utils/StatusEnum";
+import { StatusCode } from "../../src/utils/StatusEnum";
 import {
 	ownerId,
 	participantId,

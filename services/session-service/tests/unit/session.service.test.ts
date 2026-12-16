@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mock } from "vitest-mock-extended";
-import { withTransaction } from "@/database/transaction-manager";
-import type { Transaction } from "@/database/types";
-import type { Idempotency } from "@/interfaces/idempotency.inteface";
-import { StatusCode } from "@/utils/StatusEnum";
-import type { CreateSessionDTO } from "@/validators/session.validator";
+import { withTransaction } from "../../src/database/transaction-manager";
+import type { Transaction } from "../../src/database/types";
+import type { Idempotency } from "../../src/interfaces/idempotency.inteface";
+import { StatusCode } from "../../src/utils/StatusEnum";
+import type { CreateSessionDTO } from "../../src/validators/session.validator";
 import {
 	createdAt,
 	ownerId,
