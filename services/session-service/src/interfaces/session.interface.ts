@@ -28,10 +28,10 @@ export interface ISessionService {
         statusCode: number;
         data: { session: Session; participant: Participant };
     }>;
-    update(dto: UpdateSessionDTO): Promise<Session>;
+    update(id: string, dto: UpdateSessionDTO): Promise<Session>;
     findById(id: string): Promise<Session>;
     delete(id: string): Promise<boolean>;
-    findByUser(userId: string): Promise<Session>;
+    findByUser(userId: string): Promise<Session[]>;
 }
 
 export interface ISessionController {

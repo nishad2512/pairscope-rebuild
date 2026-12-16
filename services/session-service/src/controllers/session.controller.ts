@@ -18,14 +18,35 @@ export class SessionController implements ISessionController {
             });
         }
         const result = await this.serv.create(req.body, userId, key);
+
         res.status(result.statusCode).json(result.data);
     }
 
-    async update(req: Request, res: Response): Promise<void> {}
+    async update(req: Request, res: Response): Promise<void> {
+        const sessionId = req.params.sessoinId as string;
+        const result = await this.serv.update(sessionId, req.body);
 
-    async delete(req: Request, res: Response): Promise<void> {}
+        res.status(StatusCode.Ok).json(result);
+    }
 
-    async session(req: Request, res: Response): Promise<void> {}
+    async delete(req: Request, res: Response): Promise<void> {
+        const sessionId = req.params.sessoinId as string;
+        const result = await this.serv.delete(sessionId);
 
-    async sessionByUser(req: Request, res: Response): Promise<void> {}
+        res.status(StatusCode.Ok).json({ success: result });
+    }
+
+    async session(req: Request, res: Response): Promise<void> {
+        const sessionId = req.params.sessoinId as string;
+        const result = await this.serv.findById(sessionId);
+
+        res.status(StatusCode.Ok).json(result);
+    }
+
+    async sessionByUser(req: Request, res: Response): Promise<void> {
+        const userId = req.user!.userId;
+        const result = await this.serv.findByUser(userId);
+
+        res.status(StatusCode.Ok).json(result);
+    }
 }

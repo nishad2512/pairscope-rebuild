@@ -152,12 +152,34 @@ export class SessionService implements ISessionService {
     }
 
     async findById(id: string): Promise<Session> {
-        
+        const session = await this.sessionRepo.findById(id);
+        if (!session) {
+            throw new AppError(
+                StatusCode.BadRequest,
+                "Invalid session credentials",
+            );
+        }
+
+        return session;
     }
 
-    async findByUser(userId: string): Promise<Session> {}
+    async findByUser(userId: string): Promise<Session[]> {
+        return await this.sessionRepo.getSessionByUser(userId);
+    }
 
-    async update(dto: UpdateSessionDTO): Promise<Session> {}
+    async update(id: string, dto: UpdateSessionDTO): Promise<Session> {
+        const session = await this.sessionRepo.update(id, dto);
+        if (!session) {
+            throw new AppError(
+                StatusCode.BadRequest,
+                "Invalid session credentials",
+            );
+        }
 
-    async delete(id: string): Promise<boolean> {}
+        return session;
+    }
+
+    async delete(id: string): Promise<boolean> {
+        return await this.sessionRepo.delete(id);
+    }
 }
