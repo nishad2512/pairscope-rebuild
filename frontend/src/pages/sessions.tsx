@@ -1,3 +1,5 @@
+import { InvitationForm } from "../components/organisms/invitation-form";
+import { SessionParticipants } from "../components/molecules/session-participants";
 import { useCallback } from "react";
 import { ArrowUpRight, Code2, Plus } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
@@ -17,17 +19,29 @@ const displayDate = (value: string | null) =>
         : "—";
 export function SessionList() {
     const organization = useWorkspace((state) => state.organization);
-    const { data: sessions, error } = useResource(sessionsApi.list);
-    const data = sessions?.filter(
-        (session) => (session.orgId ?? null) === (organization?.id ?? null),
+    const orgId = organization?.id;
+    const load = useCallback(
+        (signal: AbortSignal) =>
+            orgId
+                ? sessionsApi.listForOrganization(orgId, signal)
+                : sessionsApi.list(signal),
+        [orgId],
     );
+    const { data: sessions, error } = useResource(load);
+    const data = orgId
+        ? sessions
+        : sessions?.filter((session) => !session.orgId);
 
     return (
         <div className="dashboard-content">
             <div className="page-heading">
                 <div>
                     <h1>Sessions</h1>
-                    <p className="subtitle">Pairing sessions you’ve created.</p>
+                    <p className="subtitle">
+                        {organization
+                            ? `Sessions in ${organization.name}.`
+                            : "Pairing sessions you’ve created."}
+                    </p>
                 </div>
                 <Link to="/sessions/new" className="action">
                     <Plus size={17} />
@@ -112,7 +126,18 @@ export function SessionDetails({ edit = false }: { edit?: boolean }) {
         [sessionId],
     );
     const { data, error } = useResource(load);
-    const owner = data?.creatorId === currentUserId();
+    const userId = currentUserId();
+    const owner = !!data && data.creatorId === userId;
+    const canInvite =
+        !!data &&
+        ["LIVE", "SCHEDULED"].includes(data.status) &&
+        (!data.expiresAt || Date.parse(data.expiresAt) > Date.now()) &&
+        (owner ||
+            data.participants?.some(
+                (participant) =>
+                    participant.userId === userId &&
+                    ["OWNER", "INTERVIEWER"].includes(participant.role),
+            ));
     return (
         <div className="dashboard-content">
             <Link className="back-link" to="/sessions">
@@ -157,22 +182,36 @@ export function SessionDetails({ edit = false }: { edit?: boolean }) {
                             </p>
                         )
                     ) : (
-                        <div className="resource-form">
-                            <p>{data.description || "No description added."}</p>
-                            <dl className="detail-grid">
-                                <div>
-                                    <dt>Status</dt>
-                                    <dd>{data.status.toLowerCase()}</dd>
-                                </div>
-                                <div>
-                                    <dt>Scheduled start</dt>
-                                    <dd>{displayDate(data.scheduledAt)}</dd>
-                                </div>
-                                <div>
-                                    <dt>Expiration</dt>
-                                    <dd>{displayDate(data.expiresAt)}</dd>
-                                </div>
-                            </dl>
+                        <div className="session-detail-stack">
+                            <div className="resource-form">
+                                <p>
+                                    {data.description ||
+                                        "No description added."}
+                                </p>
+                                <dl className="detail-grid">
+                                    <div>
+                                        <dt>Status</dt>
+                                        <dd>{data.status.toLowerCase()}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Scheduled start</dt>
+                                        <dd>{displayDate(data.scheduledAt)}</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Expiration</dt>
+                                        <dd>{displayDate(data.expiresAt)}</dd>
+                                    </div>
+                                </dl>
+                            </div>
+                            <SessionParticipants
+                                participants={data.participants ?? []}
+                            />
+                            {canInvite && (
+                                <InvitationForm
+                                    key={data.id}
+                                    sessionId={data.id}
+                                />
+                            )}
                         </div>
                     )}
                 </>

@@ -691,3 +691,43 @@ button.picker-trigger {
     gap: 8px;
     margin-top: 16px;
 }
+.session-detail-stack {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.session-detail-stack > .resource-form {
+  width: 100%;
+}
+
+.session-detail-stack h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 1rem;
+}
+
+.participant-list,
+.invite-form fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.participant-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-block: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.participant-list small {
+  display: block;
+  opacity: 0.8;
+}

@@ -19,6 +19,18 @@ export interface PairSession {
     createdAt: string;
 }
 
+export interface SessionParticipant {
+    id: string;
+    userId: string | null;
+    displayName: string;
+    role: string;
+    leftAt: string | null;
+}
+
+export interface PairSessionDetails extends PairSession {
+    participants: SessionParticipant[];
+}
+
 export const sessionsApi = {
     async list(signal?: AbortSignal) {
         const { data } = await api.get<Envelope<PairSession[]>>("/sessions", {
@@ -26,12 +38,25 @@ export const sessionsApi = {
         });
         return data.data;
     },
+    async listForOrganization(id: string, signal?: AbortSignal) {
+        const { data } = await api.get<Envelope<PairSession[]>>(
+            `/sessions/organizations/${id}`,
+            { signal },
+        );
+        return data.data;
+    },
     async detail(id: string, signal?: AbortSignal) {
-        const { data } = await api.get<Envelope<PairSession>>(
+        const { data } = await api.get<Envelope<PairSessionDetails>>(
             `/sessions/${id}`,
             { signal },
         );
         return data.data;
+    },
+    async invite(
+        id: string,
+        input: { recipientEmail: string; role: string; expiresAt: string },
+    ) {
+        await api.post(`/sessions/${id}/invitations`, input);
     },
     async create(input: SessionInput, key: string, orgId: string | null) {
         const { data } = await api.post<Envelope<{ session: PairSession }>>(
@@ -63,7 +88,9 @@ export const organizationsApi = {
     async list(signal?: AbortSignal) {
         const { data } = await api.get<Envelope<Organization[]>>(
             "/organizations",
-            { signal },
+            {
+                signal,
+            },
         );
         return data.data;
     },
