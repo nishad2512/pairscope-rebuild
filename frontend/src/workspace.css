@@ -252,8 +252,13 @@ a.resource-card:hover {
     }
 }
 
-.workspace-picker {
+.sidebar-account {
+    display: grid;
+    gap: 6px;
     margin-top: auto;
+    min-width: 0;
+}
+.workspace-picker {
     min-width: 0;
 }
 button.picker-trigger {
@@ -394,8 +399,7 @@ button.picker-trigger {
     margin-top: 2px;
 }
 .popover-section,
-.popover-signout,
-.popover-settings {
+.popover-signout {
     border-top: 1px solid var(--line);
 }
 .popover-section {
@@ -420,10 +424,6 @@ button.picker-trigger {
 }
 .workspace-popover .picker-form {
     margin-top: 6px;
-}
-.popover-settings {
-    margin: 0 12px;
-    width: calc(100% - 24px) !important;
 }
 .signout-action {
     width: 100%;

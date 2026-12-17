@@ -6,14 +6,14 @@ export function OrganizationSettings() {
     if (!organization || organization.ownerId !== currentUserId()) {
         return (
             <div className="dashboard-content">
-                <h1>Organization settings</h1>
+                <h1>Settings</h1>
                 <p>These settings are available to the organization owner.</p>
             </div>
         );
     }
     return (
         <div className="dashboard-content">
-            <h1>Organization settings</h1>
+            <h1>Settings</h1>
             <p className="subtitle">
                 Choose how {organization.name} looks in this browser.
             </p>

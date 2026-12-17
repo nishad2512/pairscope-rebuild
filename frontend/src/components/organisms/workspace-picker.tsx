@@ -1,15 +1,8 @@
 import { useCallback, useId, useRef, useState, type FormEvent } from "react";
-import {
-    Building2,
-    ChevronUp,
-    LogOut,
-    Plus,
-    Settings,
-    UserRound,
-} from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Building2, ChevronUp, LogOut, Plus, UserRound } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import type { User } from "../../lib/api";
-import { currentUserId, errorMessage } from "../../lib/api";
+import { errorMessage } from "../../lib/api";
 import { useResource } from "../../lib/use-resource";
 import { organizationsApi, type Organization } from "../../lib/workspace-api";
 import { useWorkspace } from "../../stores/workspace";
@@ -261,18 +254,6 @@ export function WorkspacePicker({
                         />
                     </section>
                 )}
-                {organization &&
-                    !admin &&
-                    organization.ownerId === currentUserId() && (
-                        <Link
-                            className="picker-option popover-settings"
-                            to="/organization/settings"
-                            onClick={() => menu.current?.hidePopover()}
-                        >
-                            <Settings size={16} />
-                            Organization settings
-                        </Link>
-                    )}
                 <div className="popover-signout">
                     {error && (
                         <p role="alert" className="field-error">

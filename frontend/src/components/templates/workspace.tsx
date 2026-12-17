@@ -12,7 +12,7 @@ const pageTitles = [
     ["/sessions/new", "Create session"],
     ["/sessions/:sessionId/edit", "Edit session"],
     ["/sessions/:sessionId", "Session details"],
-    ["/organization/settings", "Organization settings"],
+    ["/organization/settings", "Settings"],
     ["/admin", "Admin overview"],
     ["/admin/users", "User management"],
 ] as const;
@@ -60,12 +60,6 @@ export function Workspace({ admin }: { admin: boolean }) {
                             Sessions
                         </NavLink>
                     )}
-                    {org && org.ownerId === currentUserId() && (
-                        <NavLink to="/organization/settings">
-                            <Settings size={17} />
-                            Organization settings
-                        </NavLink>
-                    )}
                     {admin && (
                         <NavLink to="/admin/users">
                             <Users size={17} />
@@ -73,7 +67,17 @@ export function Workspace({ admin }: { admin: boolean }) {
                         </NavLink>
                     )}
                 </nav>
-                {user && <WorkspacePicker user={user} admin={admin} />}
+                <div className="sidebar-account">
+                    {org && org.ownerId === currentUserId() && (
+                        <nav aria-label="Workspace settings">
+                            <NavLink to="/organization/settings">
+                                <Settings size={17} />
+                                Settings
+                            </NavLink>
+                        </nav>
+                    )}
+                    {user && <WorkspacePicker user={user} admin={admin} />}
+                </div>
             </aside>
             <main className="workspace">
                 <header>
