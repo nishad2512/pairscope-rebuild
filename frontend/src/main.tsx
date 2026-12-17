@@ -9,6 +9,7 @@ import { Workspace } from "./components/templates/workspace";
 import { useSession } from "./stores/session";
 import "@fontsource-variable/geist";
 import "./styles.css";
+import "./workspace.css";
 
 function App() {
     const { user, loading, restore, signIn, clear } = useSession();
