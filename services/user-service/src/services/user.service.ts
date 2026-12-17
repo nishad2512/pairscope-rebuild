@@ -85,6 +85,16 @@ export class UserService implements IUserService, IUserLookupService {
 			);
 		}
 
+		const adminPortal = dto.portal === "admin";
+		if ((user.role === "admin") !== adminPortal) {
+			throw new AppError(
+				StatusCode.Forbidden,
+				adminPortal
+					? "This account does not have administrator access. Sign in at /login."
+					: "Administrator accounts must sign in at /admin/login.",
+			);
+		}
+
 		const publicUser = toUserResponse(user);
 
 		const issuedTokens = await this.issueTokens(user);

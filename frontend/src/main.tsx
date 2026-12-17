@@ -51,7 +51,9 @@ function App() {
             <Route path="/admin/login" element={auth("login", true)} />
             <Route
                 element={
-                    user ? (
+                    user?.role === "admin" ? (
+                        <Navigate to="/admin" replace />
+                    ) : user ? (
                         <Workspace admin={false} />
                     ) : (
                         <Navigate to="/login" replace />
