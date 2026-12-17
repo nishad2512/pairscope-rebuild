@@ -167,7 +167,7 @@ export function SessionForm({
                 >
                     Cancel
                 </Link>
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" pending={busy}>
                     {busy
                         ? "Saving…"
                         : session

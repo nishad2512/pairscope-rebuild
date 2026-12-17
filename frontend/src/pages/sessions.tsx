@@ -2,6 +2,7 @@ import { useCallback } from "react";
 import { ArrowUpRight, Code2, Plus } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 import { useWorkspace } from "../stores/workspace";
+import { Skeleton } from "../components/ui/skeleton";
 import { SessionForm } from "../components/organisms/session-form";
 import { currentUserId } from "../lib/api";
 import { sessionsApi } from "../lib/workspace-api";
@@ -38,9 +39,20 @@ export function SessionList() {
                     {error}
                 </p>
             ) : !data ? (
-                <p role="status" className="resource-state">
-                    Loading sessions…
-                </p>
+                <div className="resource-grid" role="status">
+                    <span className="sr-only">Loading sessions…</span>
+                    {[1, 2, 3].map((index) => (
+                        <div
+                            className="resource-card"
+                            aria-hidden="true"
+                            key={index}
+                        >
+                            <Skeleton className="h-5 w-1/3" />
+                            <Skeleton className="h-6 w-3/4" />
+                            <Skeleton className="h-4 w-1/2" />
+                        </div>
+                    ))}
+                </div>
             ) : data.length ? (
                 <div className="resource-grid">
                     {data.map((session) => (
@@ -111,7 +123,12 @@ export function SessionDetails({ edit = false }: { edit?: boolean }) {
                     {error}
                 </p>
             ) : !data ? (
-                <p role="status">Loading session…</p>
+                <div className="resource-form" role="status">
+                    <span className="sr-only">Loading session…</span>
+                    <Skeleton className="h-8 w-2/3" />
+                    <Skeleton className="h-5 w-1/3" />
+                    <Skeleton className="h-16 w-full" />
+                </div>
             ) : (
                 <>
                     <div className="page-heading">

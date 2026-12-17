@@ -133,7 +133,7 @@ export function AuthForm({
                         {error}
                     </p>
                 )}
-                <Button type="submit" disabled={busy}>
+                <Button type="submit" pending={busy}>
                     {busy
                         ? "Please wait…"
                         : signup
