@@ -15,6 +15,13 @@
       "when": 1797405298898,
       "tag": "0001_cascade_session_participants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797530008671,
+      "tag": "0002_session_invitations",
+      "breakpoints": true
     }
   ]
 }
