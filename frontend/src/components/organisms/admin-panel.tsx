@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Users } from "lucide-react";
 import { adminApi, errorMessage, type AdminUser } from "../../lib/api";
 import { AdminUserRow, type UserAction } from "../molecules/admin-user-row";
+import { ConfirmAction } from "../molecules/confirm-action";
 import { ActionToast, type ActionFeedback } from "../ui/action-toast";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
@@ -15,6 +16,10 @@ export function AdminPanel() {
     const [retry, setRetry] = useState(0);
     const [pending, setPending] = useState<{
         id: string;
+        action: UserAction;
+    }>();
+    const [confirmation, setConfirmation] = useState<{
+        user: AdminUser;
         action: UserAction;
     }>();
     const [listError, setListError] = useState("");
@@ -49,13 +54,6 @@ export function AdminPanel() {
 
     async function update(user: AdminUser, action: UserAction) {
         if (pending) return;
-        const label =
-            action === "revoke"
-                ? "Revoke sessions for"
-                : user.isBlocked
-                  ? "Unblock"
-                  : "Block";
-        if (!window.confirm(`${label} ${user.email}?`)) return;
         setPending({ id: user.id, action });
         setFeedback(undefined);
         try {
@@ -85,8 +83,27 @@ export function AdminPanel() {
         }
     }
 
+    const confirmLabel =
+        confirmation?.action === "revoke"
+            ? "Revoke sessions"
+            : confirmation?.user.isBlocked
+              ? "Unblock user"
+              : "Block user";
+
     return (
         <section className="admin-directory" aria-label="User accounts">
+            {confirmation && (
+                <ConfirmAction
+                    title={`${confirmLabel}?`}
+                    description={confirmation.user.email}
+                    confirmLabel={confirmLabel}
+                    onCancel={() => setConfirmation(undefined)}
+                    onConfirm={() => {
+                        setConfirmation(undefined);
+                        void update(confirmation.user, confirmation.action);
+                    }}
+                />
+            )}
             {feedback && (
                 <ActionToast
                     feedback={feedback}
@@ -144,8 +161,8 @@ export function AdminPanel() {
                                             : undefined
                                     }
                                     locked={!!pending}
-                                    onAction={(row, action) =>
-                                        void update(row, action)
+                                    onAction={(user, action) =>
+                                        setConfirmation({ user, action })
                                     }
                                 />
                             ))

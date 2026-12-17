@@ -659,3 +659,35 @@ button.picker-trigger {
         animation-play-state: paused !important;
     }
 }
+
+.confirm-action {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(330px, calc(100% - 32px));
+    padding: 17px;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: 0 12px 34px #251b1930;
+}
+.confirm-action::backdrop {
+    background: #261b164d;
+}
+.confirm-action h2 {
+    font-size: 18px;
+}
+.confirm-action p {
+    margin-top: 5px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    font-size: 14px;
+}
+.confirm-action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+}
