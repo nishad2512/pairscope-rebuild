@@ -490,3 +490,116 @@ button.picker-trigger {
         animation: none;
     }
 }
+
+.admin-directory {
+    margin-top: 24px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    overflow: hidden;
+}
+.admin-table-scroll {
+    overflow-x: auto;
+}
+.admin-directory table {
+    min-width: 650px;
+}
+.admin-directory th,
+.admin-directory td {
+    padding: 12px 16px;
+}
+.admin-directory thead th {
+    background: var(--tint);
+    color: var(--muted);
+    font-size: 12px;
+}
+.admin-directory tbody th {
+    background: transparent;
+}
+.admin-directory tbody tr:hover {
+    background: color-mix(in srgb, var(--tint) 30%, transparent);
+}
+.admin-user-identity {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.admin-user-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    background: var(--tint);
+    color: var(--accent);
+    border-radius: 9px;
+    font-size: 12px;
+}
+.admin-user-identity strong,
+.admin-user-identity small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+.admin-user-identity small {
+    color: var(--muted);
+    font-weight: 400;
+    margin-top: 2px;
+}
+.admin-row-actions,
+.directory-footer,
+.directory-footer > div {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+.admin-row-actions {
+    flex-wrap: wrap;
+}
+.admin-row-actions .action {
+    font-size: 12px;
+    min-height: 34px;
+}
+.directory-footer {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    color: var(--muted);
+    font-size: 13px;
+}
+.directory-empty {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 24px;
+    color: var(--muted);
+    text-align: center;
+}
+.directory-message {
+    margin: 12px;
+}
+.directory-notice {
+    color: var(--accent);
+    background: var(--tint);
+    border-radius: 8px;
+    padding: 10px 12px;
+}
+.admin-directory .skeleton {
+    width: 75%;
+    height: 15px;
+    margin: 7px 0;
+}
+.admin-directory td:last-child .skeleton {
+    width: 60%;
+}
+@media (max-width: 620px) {
+    .admin-directory table {
+        min-width: 480px;
+    }
+    .admin-directory th,
+    .admin-directory td {
+        padding: 10px;
+    }
+    .admin-row-actions .action {
+        padding: 6px 8px;
+    }
+}

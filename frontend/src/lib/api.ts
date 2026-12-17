@@ -94,14 +94,19 @@ export const authApi = {
 };
 
 export const adminApi = {
-    async list(offset: number, limit: number) {
+    async list(offset: number, limit: number, signal?: AbortSignal) {
         const { data } = await api.get<{ users: AdminUser[] }>("/admin/users", {
             params: { offset, limit },
+            signal,
         });
         return data.users;
     },
     async setBlocked(id: string, isBlocked: boolean) {
-        await api.patch(`/admin/users/${id}/status`, { isBlocked });
+        const { data } = await api.patch<{ user: AdminUser }>(
+            `/admin/users/${id}/status`,
+            { isBlocked },
+        );
+        return data.user;
     },
     async revoke(id: string) {
         await api.post(`/admin/users/${id}/revoke-tokens`);
