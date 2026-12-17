@@ -1,4 +1,11 @@
-import { sessionParamsSchema } from "@/validators/session.validator";
+import {
+    type IOrganizationClient,
+    OrganizationClient,
+} from "@/clients/organization.client";
+import {
+    organizationSessionParamsSchema,
+    sessionParamsSchema,
+} from "@/validators/session.validator";
 import { errorResponse, successResponse } from "@/mappers/response.mapper";
 import { inject, injectable } from "tsyringe";
 import {
@@ -12,6 +19,8 @@ import { Request, Response } from "express";
 export class SessionController implements ISessionController {
     constructor(
         @inject("ISessionService") protected readonly serv: ISessionService,
+        @inject(OrganizationClient)
+        private readonly organizations: IOrganizationClient,
     ) {}
 
     async create(req: Request, res: Response): Promise<void> {
@@ -60,6 +69,15 @@ export class SessionController implements ISessionController {
 
         res.status(StatusCode.Ok).json(
             successResponse("Session fetched successfully", result),
+        );
+    }
+
+    async sessionsByOrganization(req: Request, res: Response): Promise<void> {
+        const { orgId } = organizationSessionParamsSchema.parse(req.params);
+        await this.organizations.assertCanRead(orgId, req.user!);
+        const sessions = await this.serv.findByOrganization(orgId);
+        res.status(StatusCode.Ok).json(
+            successResponse("Sessions fetched successfully", sessions),
         );
     }
 

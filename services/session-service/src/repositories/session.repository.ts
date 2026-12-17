@@ -8,7 +8,7 @@ import { BaseRepository } from "./base.repository";
 import { sessions } from "@/database/models";
 import { db } from "@/config/db";
 import type { UpdateSessionDTO } from "@/validators/session.validator";
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 export class SessionRepository
     extends BaseRepository<typeof sessions, SessionInsert, SessionUpdate>
@@ -37,6 +37,14 @@ export class SessionRepository
             .where(and(eq(sessions.id, id), eq(sessions.creatorId, ownerId)))
             .returning({ id: sessions.id });
         return rows.length > 0;
+    }
+
+    async getSessionsByOrganization(orgId: string): Promise<Session[]> {
+        return db
+            .select()
+            .from(sessions)
+            .where(eq(sessions.orgId, orgId))
+            .orderBy(desc(sessions.createdAt), desc(sessions.id));
     }
 
     async getSessionByUser(userId: string): Promise<Session[]> {

@@ -12,17 +12,15 @@ export type Session = typeof sessions.$inferSelect;
 export type SessionInsert = typeof sessions.$inferInsert;
 export type SessionUpdate = Partial<typeof sessions.$inferInsert>;
 
-export interface ISessionRepository extends IBaseRepository<
-    Session,
-    SessionInsert,
-    SessionUpdate
-> {
+export interface ISessionRepository
+    extends IBaseRepository<Session, SessionInsert, SessionUpdate> {
     updateOwned(
         id: string,
         ownerId: string,
         dto: UpdateSessionDTO,
     ): Promise<Session | null>;
     deleteOwned(id: string, ownerId: string): Promise<boolean>;
+    getSessionsByOrganization(orgId: string): Promise<Session[]>;
     getSessionByUser(userId: string): Promise<Session[]>;
 }
 
@@ -43,6 +41,7 @@ export interface ISessionService {
     ): Promise<SessionResponse>;
     findById(id: string, userId: string): Promise<SessionResponse>;
     delete(id: string, userId: string): Promise<boolean>;
+    findByOrganization(orgId: string): Promise<SessionResponse[]>;
     findByUser(userId: string): Promise<SessionResponse[]>;
 }
 
@@ -51,5 +50,6 @@ export interface ISessionController {
     update(req: Request, res: Response): Promise<void>;
     delete(req: Request, res: Response): Promise<void>;
     session(req: Request, res: Response): Promise<void>;
+    sessionsByOrganization(req: Request, res: Response): Promise<void>;
     sessionByUser(req: Request, res: Response): Promise<void>;
 }

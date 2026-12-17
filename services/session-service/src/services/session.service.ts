@@ -208,6 +208,12 @@ export class SessionService implements ISessionService {
         return toSessionResponse(session);
     }
 
+    async findByOrganization(orgId: string): Promise<SessionResponse[]> {
+        return (await this.sessionRepo.getSessionsByOrganization(orgId)).map(
+            toSessionResponse,
+        );
+    }
+
     async findByUser(userId: string): Promise<SessionResponse[]> {
         return (await this.sessionRepo.getSessionByUser(userId)).map(
             toSessionResponse,
