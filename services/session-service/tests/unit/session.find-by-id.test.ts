@@ -5,6 +5,7 @@ import {
 	ownerId,
 	outsiderId,
 	participantId,
+	ownerParticipant,
 	sessionId,
 	sessionRow,
 	setupSessionService,
@@ -20,6 +21,7 @@ describe("SessionService - find-by-id", () => {
 	it("returns mapped details for the owner without a membership lookup", async () => {
 		const { service, sessionRepo, participantRepo } = context;
 		sessionRepo.findById.mockResolvedValue(sessionRow);
+		participantRepo.findBySessionId.mockResolvedValue([ownerParticipant]);
 
 		const result = await service.findById(sessionId, ownerId);
 
@@ -27,6 +29,9 @@ describe("SessionService - find-by-id", () => {
 			id: sessionId,
 			createdAt: createdAt.toISOString(),
 			scheduledAt: null,
+			participants: [
+				{ id: ownerParticipant.id, createdAt: createdAt.toISOString() },
+			],
 		});
 		expect(participantRepo.hasParticipant).not.toHaveBeenCalled();
 	});
@@ -35,10 +40,11 @@ describe("SessionService - find-by-id", () => {
 		const { service, sessionRepo, participantRepo } = context;
 		sessionRepo.findById.mockResolvedValue(sessionRow);
 		participantRepo.hasParticipant.mockResolvedValue(true);
+		participantRepo.findBySessionId.mockResolvedValue([]);
 
 		await expect(
 			service.findById(sessionId, participantId),
-		).resolves.toMatchObject({ id: sessionId });
+		).resolves.toMatchObject({ id: sessionId, participants: [] });
 		expect(participantRepo.hasParticipant).toHaveBeenCalledWith(
 			sessionId,
 			participantId,
@@ -53,6 +59,7 @@ describe("SessionService - find-by-id", () => {
 		await expect(service.findById(sessionId, outsiderId)).rejects.toMatchObject(
 			{ statusCode: StatusCode.Forbidden },
 		);
+		expect(participantRepo.findBySessionId).not.toHaveBeenCalled();
 	});
 
 	it("returns not found before checking membership when the session is missing", async () => {

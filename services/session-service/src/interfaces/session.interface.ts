@@ -1,5 +1,8 @@
 import type { ParticipantResponse } from "@/mappers/participant.mapper";
-import type { SessionResponse } from "@/mappers/session.mapper";
+import type {
+    SessionDetailsResponse,
+    SessionResponse,
+} from "@/mappers/session.mapper";
 import { sessions } from "@/database/models";
 import { IBaseRepository } from "./base.interface";
 import {
@@ -39,7 +42,7 @@ export interface ISessionService {
         userId: string,
         dto: UpdateSessionDTO,
     ): Promise<SessionResponse>;
-    findById(id: string, userId: string): Promise<SessionResponse>;
+    findById(id: string, userId: string): Promise<SessionDetailsResponse>;
     delete(id: string, userId: string): Promise<boolean>;
     findByOrganization(orgId: string): Promise<SessionResponse[]>;
     findByUser(userId: string): Promise<SessionResponse[]>;

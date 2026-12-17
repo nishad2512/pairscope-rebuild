@@ -1,6 +1,6 @@
 import type { ISessionInvitePublisher } from "@/interfaces/invitation.interface";
 import type { IUserClient } from "@/interfaces/client.interface";
-import type { SessionResponse } from "@/mappers/session.mapper";
+import type { SessionDetailsResponse } from "@/mappers/session.mapper";
 import type { ISessionRepository } from "@/interfaces/session.interface";
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -40,7 +40,7 @@ describe("InvitationService - Issue", () => {
 		};
 		users.displayName.mockResolvedValue("Interviewer");
 		sessions.findById.mockResolvedValue(
-			mock<SessionResponse>({ title: "Interview" }),
+			mock<SessionDetailsResponse>({ title: "Interview" }),
 		);
 		repository.create.mockResolvedValue(
 			mock<Invitation>({

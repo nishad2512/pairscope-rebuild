@@ -5,6 +5,7 @@ import {
 } from "@/mappers/participant.mapper";
 import {
     toSessionResponse,
+    type SessionDetailsResponse,
     type SessionResponse,
 } from "@/mappers/session.mapper";
 import { inject, injectable } from "tsyringe";
@@ -195,7 +196,10 @@ export class SessionService implements ISessionService {
         }
     }
 
-    async findById(id: string, userId: string): Promise<SessionResponse> {
+    async findById(
+        id: string,
+        userId: string,
+    ): Promise<SessionDetailsResponse> {
         const session = await this.getSession(id);
         if (
             session.creatorId !== userId &&
@@ -206,7 +210,11 @@ export class SessionService implements ISessionService {
                 "You do not have access to this session",
             );
         }
-        return toSessionResponse(session);
+        const participants = await this.participantRepo.findBySessionId(id);
+        return {
+            ...toSessionResponse(session),
+            participants: participants.map(toParticipantResponse),
+        };
     }
 
     async findByOrganization(orgId: string): Promise<SessionResponse[]> {

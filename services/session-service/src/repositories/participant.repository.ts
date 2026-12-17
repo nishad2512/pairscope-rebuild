@@ -1,9 +1,10 @@
 import { db } from "@/config/db";
-import { and, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { participants } from "@/database/models";
 import { BaseRepository } from "./base.repository";
 import {
     IParticipantRepository,
+    Participant,
     ParticipantInsert,
     ParticipantUpdate,
 } from "@/interfaces/participant.interface";
@@ -19,6 +20,14 @@ export class ParticipantRepository
     constructor() {
         super(participants, participants.id);
     }
+    async findBySessionId(sessionId: string): Promise<Participant[]> {
+        return db
+            .select()
+            .from(participants)
+            .where(eq(participants.sessionId, sessionId))
+            .orderBy(asc(participants.createdAt), asc(participants.id));
+    }
+
     async findRole(sessionId: string, userId: string) {
         const [row] = await db
             .select({ role: participants.role })

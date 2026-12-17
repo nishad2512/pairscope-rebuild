@@ -1,3 +1,4 @@
+import type { ParticipantResponse } from "./participant.mapper";
 import type { Session } from "@/interfaces/session.interface";
 
 type JsonDate<T> = T extends Date ? string : T;
@@ -5,6 +6,10 @@ type JsonDate<T> = T extends Date ? string : T;
 export type SessionResponse = {
     [Key in keyof Session]: JsonDate<Session[Key]>;
 };
+
+export interface SessionDetailsResponse extends SessionResponse {
+    participants: ParticipantResponse[];
+}
 
 export function toSessionResponse(
     session: Session | SessionResponse,

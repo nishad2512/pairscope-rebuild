@@ -5,11 +5,9 @@ export type Participant = typeof participants.$inferSelect;
 export type ParticipantInsert = typeof participants.$inferInsert;
 export type ParticipantUpdate = Partial<typeof participants.$inferInsert>;
 
-export interface IParticipantRepository extends IBaseRepository<
-    Participant,
-    ParticipantInsert,
-    ParticipantUpdate
-> {
+export interface IParticipantRepository
+    extends IBaseRepository<Participant, ParticipantInsert, ParticipantUpdate> {
+    findBySessionId(sessionId: string): Promise<Participant[]>;
     findRole(
         sessionId: string,
         userId: string,
