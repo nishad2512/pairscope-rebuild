@@ -1,32 +1,30 @@
-import { useState } from "react";
-import { NavLink, Outlet } from "react-router-dom";
-import { Code2, LayoutGrid, LogOut, Settings, Users } from "lucide-react";
+import { matchPath, NavLink, Outlet, useLocation } from "react-router-dom";
+import { Building2, Code2, LayoutGrid, Settings, Users } from "lucide-react";
 import { Brand } from "../ui/brand";
-import { Button } from "../ui/button";
 import { WorkspacePicker } from "../organisms/workspace-picker";
 import { useWorkspace } from "../../stores/workspace";
-import { currentUserId, errorMessage } from "../../lib/api";
+import { currentUserId } from "../../lib/api";
 import { useSession } from "../../stores/session";
+
+const pageTitles = [
+    ["/dashboard", "Overview"],
+    ["/sessions", "Sessions"],
+    ["/sessions/new", "Create session"],
+    ["/sessions/:sessionId/edit", "Edit session"],
+    ["/sessions/:sessionId", "Session details"],
+    ["/organization/settings", "Organization settings"],
+    ["/admin", "Admin overview"],
+    ["/admin/users", "User management"],
+] as const;
 
 export function Workspace({ admin }: { admin: boolean }) {
     const user = useSession((state) => state.user);
-    const signOut = useSession((state) => state.signOut);
     const { organization, themes } = useWorkspace();
     const org = admin ? null : organization;
-    const [error, setError] = useState("");
-    const [busy, setBusy] = useState(false);
-
-    async function logout() {
-        setBusy(true);
-        setError("");
-        try {
-            await signOut();
-        } catch (failure) {
-            setError(errorMessage(failure));
-        } finally {
-            setBusy(false);
-        }
-    }
+    const { pathname } = useLocation();
+    const pageTitle =
+        pageTitles.find(([path]) => matchPath(path, pathname))?.[1] ??
+        "Overview";
 
     return (
         <div
@@ -34,7 +32,17 @@ export function Workspace({ admin }: { admin: boolean }) {
             data-theme={org ? (themes[org.id] ?? "forest") : undefined}
         >
             <aside className="sidebar">
-                <Brand />
+                {org ? (
+                    <div className="sidebar-organization">
+                        <Building2 size={19} />
+                        <div>
+                            <strong>{org.name}</strong>
+                            <small>Organization workspace</small>
+                        </div>
+                    </div>
+                ) : (
+                    <Brand />
+                )}
                 <nav
                     aria-label={
                         admin
@@ -65,43 +73,12 @@ export function Workspace({ admin }: { admin: boolean }) {
                         </NavLink>
                     )}
                 </nav>
-                {!admin && user ? (
-                    <WorkspacePicker user={user} />
-                ) : (
-                    <div className="identity">
-                        <span>
-                            {user?.displayName.slice(0, 2).toUpperCase()}
-                        </span>
-                        <div>
-                            <strong>{user?.displayName}</strong>
-                            <small>
-                                {admin ? "Administrator" : "Workspace member"}
-                            </small>
-                        </div>
-                    </div>
-                )}
+                {user && <WorkspacePicker user={user} admin={admin} />}
             </aside>
             <main className="workspace">
                 <header>
-                    <span className="workspace-label">
-                        {admin
-                            ? "Administration"
-                            : (org?.name ?? "Personal workspace")}
-                    </span>
-                    <Button
-                        className="secondary"
-                        disabled={busy}
-                        onClick={() => void logout()}
-                    >
-                        <LogOut size={15} />
-                        Sign out
-                    </Button>
+                    <span className="workspace-label">{pageTitle}</span>
                 </header>
-                {error && (
-                    <p className="error" role="alert">
-                        {error}
-                    </p>
-                )}
                 <Outlet />
             </main>
         </div>
