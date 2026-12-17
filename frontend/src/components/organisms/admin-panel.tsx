@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight, Users } from "lucide-react";
 import { adminApi, errorMessage, type AdminUser } from "../../lib/api";
 import { AdminUserRow, type UserAction } from "../molecules/admin-user-row";
+import { ActionToast, type ActionFeedback } from "../ui/action-toast";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 
@@ -17,8 +18,7 @@ export function AdminPanel() {
         action: UserAction;
     }>();
     const [listError, setListError] = useState("");
-    const [actionError, setActionError] = useState("");
-    const [notice, setNotice] = useState("");
+    const [feedback, setFeedback] = useState<ActionFeedback>();
 
     useEffect(() => {
         const request = new AbortController();
@@ -42,8 +42,7 @@ export function AdminPanel() {
     function loadPage(next: number) {
         setLoading(true);
         setListError("");
-        setActionError("");
-        setNotice("");
+        setFeedback(undefined);
         if (next === offset) setRetry((value) => value + 1);
         else setOffset(next);
     }
@@ -58,12 +57,14 @@ export function AdminPanel() {
                   : "Block";
         if (!window.confirm(`${label} ${user.email}?`)) return;
         setPending({ id: user.id, action });
-        setActionError("");
-        setNotice("");
+        setFeedback(undefined);
         try {
             if (action === "revoke") {
                 await adminApi.revoke(user.id);
-                setNotice(`Revoked sessions for ${user.displayName}.`);
+                setFeedback({
+                    tone: "success",
+                    message: `Revoked sessions for ${user.displayName}.`,
+                });
             } else {
                 const updated = await adminApi.setBlocked(
                     user.id,
@@ -72,12 +73,13 @@ export function AdminPanel() {
                 setUsers((rows) =>
                     rows.map((row) => (row.id === user.id ? updated : row)),
                 );
-                setNotice(
-                    `${user.displayName} was ${updated.isBlocked ? "blocked" : "unblocked"}.`,
-                );
+                setFeedback({
+                    tone: "success",
+                    message: `${user.displayName} was ${updated.isBlocked ? "blocked" : "unblocked"}.`,
+                });
             }
         } catch (failure) {
-            setActionError(errorMessage(failure));
+            setFeedback({ tone: "error", message: errorMessage(failure) });
         } finally {
             setPending(undefined);
         }
@@ -85,15 +87,11 @@ export function AdminPanel() {
 
     return (
         <section className="admin-directory" aria-label="User accounts">
-            {actionError && (
-                <p className="error directory-message" role="alert">
-                    {actionError}
-                </p>
-            )}
-            {notice && (
-                <p className="directory-message directory-notice" role="status">
-                    {notice}
-                </p>
+            {feedback && (
+                <ActionToast
+                    feedback={feedback}
+                    onDismiss={() => setFeedback(undefined)}
+                />
             )}
             <div className="admin-table-scroll">
                 <table aria-busy={loading}>

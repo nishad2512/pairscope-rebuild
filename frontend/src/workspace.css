@@ -574,15 +574,6 @@ button.picker-trigger {
     color: var(--muted);
     text-align: center;
 }
-.directory-message {
-    margin: 12px;
-}
-.directory-notice {
-    color: var(--accent);
-    background: var(--tint);
-    border-radius: 8px;
-    padding: 10px 12px;
-}
 .admin-directory .skeleton {
     width: 75%;
     height: 15px;
@@ -601,5 +592,70 @@ button.picker-trigger {
     }
     .admin-row-actions .action {
         padding: 6px 8px;
+    }
+}
+
+.action-toast {
+    position: fixed;
+    z-index: 50;
+    right: 16px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: max-content;
+    max-width: min(320px, calc(100% - 32px));
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px 5px 11px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel);
+    color: var(--ink);
+    box-shadow: 0 10px 28px #251b1926;
+    animation: action-toast-lifetime 4.5s ease both;
+}
+.action-toast > svg {
+    color: #346548;
+}
+.action-toast[data-tone="error"] > svg {
+    color: #a13027;
+}
+.action-toast p {
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+.action-toast button {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: 6px;
+    color: var(--muted);
+}
+.action-toast button:hover {
+    background: var(--tint);
+}
+.action-toast:hover,
+.action-toast:focus-within {
+    animation-play-state: paused;
+}
+@keyframes action-toast-lifetime {
+    0%,
+    100% {
+        opacity: 0;
+    }
+    4%,
+    94% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .action-toast {
+        animation: action-toast-lifetime 4.5s steps(1, end) both !important;
+    }
+    .action-toast:hover,
+    .action-toast:focus-within {
+        animation-play-state: paused !important;
     }
 }
