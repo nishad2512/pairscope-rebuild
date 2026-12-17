@@ -1,6 +1,6 @@
 import "@/utils/container";
+import type { IInvitationController } from "@/interfaces/invitation.interface";
 import { sessionTokens } from "@/utils/injection-tokens";
-import { type IInvitationController } from "@/controllers/invitation.controller";
 import {
 	issueInvitationSchema,
 	redeemInvitationSchema,

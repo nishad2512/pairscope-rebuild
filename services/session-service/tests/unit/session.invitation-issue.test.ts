@@ -1,6 +1,6 @@
+import type { ISessionInvitePublisher } from "@/interfaces/invitation.interface";
+import type { IUserClient } from "@/interfaces/client.interface";
 import type { SessionResponse } from "@/mappers/session.mapper";
-import type { ISessionInvitePublisher } from "@/clients/session-invite.publisher";
-import type { IUserClient } from "@/clients/user.client";
 import type { ISessionRepository } from "@/interfaces/session.interface";
 import { createHash } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

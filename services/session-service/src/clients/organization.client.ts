@@ -1,3 +1,4 @@
+import type { IOrganizationClient } from "@/interfaces/client.interface";
 import { createHmac } from "node:crypto";
 import { z } from "zod";
 import type { AccessPayload } from "@/interfaces/base.interface";
@@ -8,10 +9,6 @@ const organizationResponse = z.object({
     success: z.literal(true),
     data: z.object({ id: z.uuid() }),
 });
-
-export interface IOrganizationClient {
-    assertCanRead(orgId: string, user: AccessPayload): Promise<void>;
-}
 
 export class OrganizationClient implements IOrganizationClient {
     async assertCanRead(orgId: string, user: AccessPayload): Promise<void> {

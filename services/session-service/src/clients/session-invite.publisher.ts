@@ -1,20 +1,10 @@
+import type {
+	ISessionInvitePublisher,
+	SessionInviteEvent,
+} from "@/interfaces/invitation.interface";
 import { connect } from "amqplib";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
-
-interface SessionInviteEvent {
-	eventId: string;
-	inviteId: string;
-	recipientEmail: string;
-	inviteUrl: string;
-	expiresAt: string;
-	sessionTitle: string;
-	inviterDisplayName: string;
-}
-
-export interface ISessionInvitePublisher {
-	send(event: SessionInviteEvent): Promise<void>;
-}
 
 export class SessionInvitePublisher implements ISessionInvitePublisher {
 	async send(event: SessionInviteEvent): Promise<void> {

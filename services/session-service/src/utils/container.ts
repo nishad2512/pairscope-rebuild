@@ -1,18 +1,18 @@
 import "reflect-metadata";
-import {
-	InvitationController,
-	type IInvitationController,
-} from "@/controllers/invitation.controller";
-import {
-	OrganizationClient,
-	type IOrganizationClient,
-} from "@/clients/organization.client";
+import type { ISessionInvitePublisher } from "@/interfaces/invitation.interface";
+import type {
+	IInvitationController,
+	IInvitationService,
+} from "@/interfaces/invitation.interface";
+import type {
+	IOrganizationClient,
+	IUserClient,
+} from "@/interfaces/client.interface";
+import { InvitationController } from "@/controllers/invitation.controller";
+import { OrganizationClient } from "@/clients/organization.client";
 import { sessionTokens } from "@/utils/injection-tokens";
-import {
-	SessionInvitePublisher,
-	type ISessionInvitePublisher,
-} from "@/clients/session-invite.publisher";
-import { UserClient, type IUserClient } from "@/clients/user.client";
+import { SessionInvitePublisher } from "@/clients/session-invite.publisher";
+import { UserClient } from "@/clients/user.client";
 import { container } from "tsyringe";
 import { SessionController } from "@/controllers/session.controller";
 import type { ISessionController } from "@/interfaces/session.interface";
@@ -27,10 +27,7 @@ import type { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 
 import type { IInvitationRepository } from "@/interfaces/invitation.interface";
 import { InvitationRepository } from "@/repositories/invitation.repository";
-import {
-	InvitationService,
-	type IInvitationService,
-} from "@/services/invitation.service";
+import { InvitationService } from "@/services/invitation.service";
 
 container.registerSingleton<IIdempotencyRepository>(
 	sessionTokens.idempotencyRepository,

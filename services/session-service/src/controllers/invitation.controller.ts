@@ -1,3 +1,8 @@
+import type {
+	IInvitationController,
+	IInvitationService,
+} from "@/interfaces/invitation.interface";
+import type { IUserClient } from "@/interfaces/client.interface";
 import { sessionTokens } from "@/utils/injection-tokens";
 import { getSignedGatewayPayload } from "@/middlewares/auth.middleware";
 import { guestGatewaySchema } from "@/validators/invitation.validator";
@@ -5,16 +10,8 @@ import AppError from "@/utils/AppError";
 import { z } from "zod";
 import type { Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
-import { type IUserClient } from "@/clients/user.client";
 import { successResponse } from "@/mappers/response.mapper";
-import { type IInvitationService } from "@/services/invitation.service";
 import { StatusCode } from "@/utils/StatusEnum";
-
-export interface IInvitationController {
-	issue(req: Request, res: Response): Promise<void>;
-	redeem(req: Request, res: Response): Promise<void>;
-	guestSession(req: Request, res: Response): Promise<void>;
-}
 
 @injectable()
 export class InvitationController implements IInvitationController {

@@ -1,53 +1,22 @@
+import type { ISessionInvitePublisher } from "@/interfaces/invitation.interface";
+import type { IUserClient } from "@/interfaces/client.interface";
 import { sessionTokens } from "@/utils/injection-tokens";
-import { type ISessionInvitePublisher } from "@/clients/session-invite.publisher";
-import { type IUserClient } from "@/clients/user.client";
 import type { ISessionRepository } from "@/interfaces/session.interface";
-import {
-	toSessionResponse,
-	type SessionResponse,
-} from "@/mappers/session.mapper";
+import { toSessionResponse } from "@/mappers/session.mapper";
 import { withTransaction } from "@/database/transaction-manager";
 import type { IParticipantRepository } from "@/interfaces/participant.interface";
 import type { Session } from "@/interfaces/session.interface";
-import {
-	toParticipantResponse,
-	type ParticipantResponse,
-} from "@/mappers/participant.mapper";
+import { toParticipantResponse } from "@/mappers/participant.mapper";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import type {
 	IInvitationRepository,
-	InvitationInsert,
+	IInvitationService,
+	IssueInvitation,
 } from "@/interfaces/invitation.interface";
 import type { ISessionService } from "@/interfaces/session.interface";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
-
-interface IssueInvitation {
-	sessionId: string;
-	invitedBy: string;
-	role: Exclude<InvitationInsert["role"], "OWNER">;
-	expiresAt: Date;
-	recipientEmail: string;
-}
-
-interface IssuedInvitation {
-	id: string;
-	sessionId: string;
-	expiresAt: string;
-}
-
-export interface IInvitationService {
-	issue(input: IssueInvitation): Promise<IssuedInvitation>;
-	redeem(
-		token: string,
-		displayName: string,
-	): Promise<{ participant: ParticipantResponse; expiresAt: Date }>;
-	guestSession(
-		sessionId: string,
-		participantId: string,
-	): Promise<SessionResponse>;
-}
 
 @injectable()
 export class InvitationService implements IInvitationService {

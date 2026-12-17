@@ -1,7 +1,7 @@
+import type { IOrganizationClient } from "@/interfaces/client.interface";
 import { describe, expect, it } from "vitest";
 import { mock } from "vitest-mock-extended";
 import type { Request, Response } from "express";
-import type { IOrganizationClient } from "@/clients/organization.client";
 import { SessionController } from "@/controllers/session.controller";
 import type { AccessPayload } from "@/interfaces/base.interface";
 import type { ISessionService } from "@/interfaces/session.interface";

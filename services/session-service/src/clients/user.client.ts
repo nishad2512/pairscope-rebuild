@@ -1,3 +1,8 @@
+import type {
+	GuestRequest,
+	IUserClient,
+	UserRpc,
+} from "@/interfaces/client.interface";
 import { createHmac } from "node:crypto";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
@@ -6,42 +11,10 @@ import {
 	Metadata,
 	credentials,
 	loadPackageDefinition,
-	type ServiceError,
 } from "@grpc/grpc-js";
 import { loadSync } from "@grpc/proto-loader";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
-
-interface GuestRequest {
-	partId: string;
-	sessionId: string;
-	role: string;
-	invitation_expires_at: string;
-}
-
-type Callback<T> = (error: ServiceError | null, result?: T) => void;
-type Options = { deadline: number };
-
-interface UserRpc extends Client {
-	setGuestUser(
-		request: GuestRequest,
-		metadata: Metadata,
-		options: Options,
-		callback: Callback<{ token: string }>,
-	): void;
-	getUserProfiles(
-		request: { userIds: string[] },
-		options: Options,
-		callback: Callback<{
-			users?: { id: string; displayName: string }[];
-		}>,
-	): void;
-}
-
-export interface IUserClient {
-	issueGuestCredential(request: GuestRequest): Promise<string>;
-	displayName(userId: string): Promise<string>;
-}
 
 export class UserClient implements IUserClient {
 	private client?: UserRpc;
