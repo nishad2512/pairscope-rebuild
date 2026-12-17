@@ -15,6 +15,7 @@ export interface AdminUser extends User {
 
 export const api = axios.create({ baseURL: "/api", withCredentials: true });
 const sessionApi = axios.create({ baseURL: "/api", withCredentials: true });
+const invalidCredentials = "Invalid email or password";
 let accessToken: string | undefined;
 let refreshRequest: Promise<void> | undefined;
 
@@ -71,16 +72,24 @@ export const authApi = {
         values: AuthValues,
         admin = false,
     ) {
-        const { data } = await sessionApi.post<{
-            user: User;
-            accessToken: string;
-        }>(`/auth/${mode}`, values);
+        const { data } = await sessionApi
+            .post<{
+                user: User;
+                accessToken: string;
+            }>(`/auth/${mode}`, values)
+            .catch((error: unknown) => {
+                if (
+                    mode === "login" &&
+                    axios.isAxiosError(error) &&
+                    error.response?.status === 401
+                ) {
+                    throw new Error(invalidCredentials);
+                }
+                throw error;
+            });
         if (mode === "login" && (data.user.role === "admin") !== admin) {
             accessToken = undefined;
             window.dispatchEvent(new Event("pairscope:session-ended"));
-            const message = admin
-                ? "This account does not have administrator access. Sign in at /login."
-                : "Administrator accounts must sign in at /admin/login.";
             try {
                 await sessionApi.post("/user/logout", undefined, {
                     headers: { Authorization: `Bearer ${data.accessToken}` },
@@ -88,7 +97,7 @@ export const authApi = {
             } catch {
                 sessionStorage.setItem("pairscope:rejected-sign-in", "true");
             }
-            throw new Error(message);
+            throw new Error(invalidCredentials);
         }
         sessionStorage.removeItem("pairscope:rejected-sign-in");
         accessToken = data.accessToken;
