@@ -1,56 +1,120 @@
+import { withTransaction } from "@/database/transaction-manager";
+import type { IParticipantRepository } from "@/interfaces/participant.interface";
+import type { Session } from "@/interfaces/session.interface";
+import { toParticipantResponse } from "@/mappers/participant.mapper";
 import { createHash, randomBytes } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import type {
-    IInvitationRepository,
-    InvitationInsert,
+	IInvitationRepository,
+	InvitationInsert,
 } from "@/interfaces/invitation.interface";
 import type { ISessionService } from "@/interfaces/session.interface";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
 
 interface IssueInvitation {
-    sessionId: string;
-    invitedBy: string;
-    role: Exclude<InvitationInsert["role"], "OWNER">;
-    expiresAt: Date;
+	sessionId: string;
+	invitedBy: string;
+	role: Exclude<InvitationInsert["role"], "OWNER">;
+	expiresAt: Date;
 }
 
 @injectable()
 export class InvitationService {
-    constructor(
-        @inject("ISessionService")
-        private readonly sessionService: ISessionService,
-        @inject("IInvitationRepository")
-        private readonly repository: IInvitationRepository,
-    ) {}
+	constructor(
+		@inject("ISessionService")
+		private readonly sessionService: ISessionService,
+		@inject("IInvitationRepository")
+		private readonly repository: IInvitationRepository,
+		@inject("IParticipantRepository")
+		private readonly participants: IParticipantRepository,
+	) {}
 
-    async issue(input: IssueInvitation) {
-        await this.sessionService.assertCanInvite(
-            input.sessionId,
-            input.invitedBy,
-        );
-        if (!(input.expiresAt.getTime() > Date.now())) {
-            throw new AppError(
-                StatusCode.BadRequest,
-                "Invitation expiry must be in the future",
-            );
-        }
+	async issue(input: IssueInvitation) {
+		await this.sessionService.assertCanInvite(input.sessionId, input.invitedBy);
+		if (!(input.expiresAt.getTime() > Date.now())) {
+			throw new AppError(
+				StatusCode.BadRequest,
+				"Invitation expiry must be in the future",
+			);
+		}
 
-        const token = randomBytes(32).toString("base64url");
-        const tokenHash = createHash("sha256").update(token).digest("hex");
-        const invitation = await this.repository.create({
-            sessionId: input.sessionId,
-            invitedBy: input.invitedBy,
-            role: input.role,
-            expiresAt: input.expiresAt,
-            tokenHash,
-        });
+		const token = randomBytes(32).toString("base64url");
+		const tokenHash = createHash("sha256").update(token).digest("hex");
+		const invitation = await this.repository.create({
+			sessionId: input.sessionId,
+			invitedBy: input.invitedBy,
+			role: input.role,
+			expiresAt: input.expiresAt,
+			tokenHash,
+		});
 
-        return {
-            id: invitation.id,
-            sessionId: invitation.sessionId,
-            expiresAt: invitation.expiresAt.toISOString(),
-            token,
-        };
-    }
+		return {
+			id: invitation.id,
+			sessionId: invitation.sessionId,
+			expiresAt: invitation.expiresAt.toISOString(),
+			token,
+		};
+	}
+
+	async redeem(token: string, displayName: string) {
+		const tokenHash = createHash("sha256").update(token).digest("hex");
+
+		return withTransaction(async (tx) => {
+			const match = await this.repository.findForRedemption(tokenHash, tx);
+			if (!match) {
+				throw new AppError(StatusCode.NotFound, "Invitation not found");
+			}
+
+			const { invitation, session } = match;
+			const now = new Date();
+			if (invitation.status !== "PENDING" || invitation.expiresAt <= now) {
+				throw new AppError(
+					StatusCode.Conflict,
+					"Invitation is no longer available",
+				);
+			}
+			if (invitation.invitedUserId || invitation.role === "OWNER") {
+				throw new AppError(
+					StatusCode.Forbidden,
+					"Invitation cannot be used for guest access",
+				);
+			}
+			assertSessionOpen(session, now);
+
+			const participant = await this.participants.create(
+				{
+					sessionId: session.id,
+					invitationId: invitation.id,
+					displayName,
+					role: invitation.role,
+					joinedAt: now,
+				},
+				tx,
+			);
+			await this.repository.update(
+				invitation.id,
+				{ status: "ACCEPTED", acceptedAt: now },
+				tx,
+			);
+
+			return {
+				participant: toParticipantResponse(participant),
+				expiresAt: invitation.expiresAt,
+			};
+		});
+	}
+}
+
+export function assertSessionOpen(
+	session: Pick<Session, "status" | "endedAt" | "expiresAt">,
+	now = new Date(),
+) {
+	if (
+		(session.status !== "SCHEDULED" && session.status !== "LIVE") ||
+		session.endedAt ||
+		(session.expiresAt && session.expiresAt <= now)
+	) {
+		throw new AppError(StatusCode.Conflict, "Session has ended");
+	}
 }

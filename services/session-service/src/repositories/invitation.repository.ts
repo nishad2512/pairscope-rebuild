@@ -1,20 +1,29 @@
+import { eq } from "drizzle-orm";
+import { sessions } from "@/database/models/session.model";
+import type { Transaction } from "@/database/types";
 import { invitations } from "@/database/models/invitation.model";
 import type {
-    IInvitationRepository,
-    InvitationInsert,
-    InvitationUpdate,
+	IInvitationRepository,
+	InvitationInsert,
+	InvitationUpdate,
 } from "@/interfaces/invitation.interface";
 import { BaseRepository } from "./base.repository";
 
 export class InvitationRepository
-    extends BaseRepository<
-        typeof invitations,
-        InvitationInsert,
-        InvitationUpdate
-    >
-    implements IInvitationRepository
+	extends BaseRepository<typeof invitations, InvitationInsert, InvitationUpdate>
+	implements IInvitationRepository
 {
-    constructor() {
-        super(invitations, invitations.id);
-    }
+	async findForRedemption(tokenHash: string, tx: Transaction) {
+		const [row] = await tx
+			.select({ invitation: invitations, session: sessions })
+			.from(invitations)
+			.innerJoin(sessions, eq(sessions.id, invitations.sessionId))
+			.where(eq(invitations.tokenHash, tokenHash))
+			.for("update");
+		return row ?? null;
+	}
+
+	constructor() {
+		super(invitations, invitations.id);
+	}
 }
