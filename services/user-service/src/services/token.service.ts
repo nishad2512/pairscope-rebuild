@@ -22,13 +22,30 @@ export class TokenService implements ITokenService {
 		private readonly blacklistRepo: IBlacklistRepository,
 	) {}
 
-	public generateGuestToken(partId: string, sessionId: string, role: string) {
+	public generateGuestToken(
+		partId: string,
+		sessionId: string,
+		role: string,
+		invitationExpiresAt: string,
+	) {
+		const now = Math.floor(Date.now() / 1000);
+		const exp = Math.min(
+			Math.floor(Date.parse(invitationExpiresAt) / 1000),
+			now + 900,
+		);
+		if (!Number.isFinite(exp) || exp <= now) {
+			throw new AppError(StatusCode.Unauthorized, "Invitation has expired");
+		}
 		return jwt.sign(
-			{ userId: partId, role, sessionId },
-			process.env.ACCESS_SECRET!,
 			{
-				expiresIn: "8h",
+				userId: partId,
+				role,
+				sessionId,
+				tokenType: "guest",
+				jti: randomUUID(),
+				exp,
 			},
+			process.env.ACCESS_SECRET!,
 		);
 	}
 

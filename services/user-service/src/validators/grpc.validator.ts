@@ -7,11 +7,6 @@ export const userProfilesSchema = z.object({
 export const guestTokenSchema = z.object({
 	partId: z.uuid(),
 	sessionId: z.uuid(),
-	role: z.enum([
-		"OWNER",
-		"INTERVIEWER",
-		"CANDIDATE",
-		"COLLABORATOR",
-		"OBSERVER",
-	]),
+	invitation_expires_at: z.iso.datetime(),
+	role: z.enum(["INTERVIEWER", "CANDIDATE", "COLLABORATOR", "OBSERVER"]),
 });

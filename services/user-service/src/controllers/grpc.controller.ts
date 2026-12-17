@@ -53,15 +53,26 @@ export class GrpcController {
 
 	setGuestUser(
 		call: grpc.ServerUnaryCall<
-			{ partId: string; sessionId: string; role: string },
+			{
+				partId: string;
+				sessionId: string;
+				role: string;
+				invitation_expires_at?: string;
+			},
 			{ token: string }
 		>,
 		callback: grpc.sendUnaryData<{ token: string }>,
 	) {
 		try {
-			const { partId, sessionId, role } = guestTokenSchema.parse(call.request);
+			const { partId, sessionId, role, invitation_expires_at } =
+				guestTokenSchema.parse(call.request);
 			callback(null, {
-				token: this.tokens.generateGuestToken(partId, sessionId, role),
+				token: this.tokens.generateGuestToken(
+					partId,
+					sessionId,
+					role,
+					invitation_expires_at,
+				),
 			});
 		} catch (error) {
 			callback(grpcError(error));

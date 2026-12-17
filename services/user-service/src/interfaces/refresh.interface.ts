@@ -30,7 +30,12 @@ export interface RefreshPayload extends AccessPayload {
 }
 
 export interface IGuestTokenService {
-	generateGuestToken(partId: string, sessionId: string, role: string): string;
+	generateGuestToken(
+		partId: string,
+		sessionId: string,
+		role: string,
+		invitationExpiresAt: string,
+	): string;
 }
 
 export interface ITokenService extends IGuestTokenService {
