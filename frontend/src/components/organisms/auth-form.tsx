@@ -150,12 +150,11 @@ export function AuthForm({
                     </Link>
                 </p>
             )}
-            <Link
-                className="portal-link"
-                to={admin ? "/login" : "/admin/login"}
-            >
-                {admin ? "Back to workspace sign in" : "Admin sign in"}
-            </Link>
+            {admin && (
+                <Link className="portal-link" to="/login">
+                    Back to workspace sign in
+                </Link>
+            )}
         </div>
     );
 }
