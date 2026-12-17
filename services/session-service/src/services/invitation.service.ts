@@ -1,8 +1,6 @@
-import {
-	type ISessionInvitePublisher,
-	SessionInvitePublisher,
-} from "@/clients/session-invite.publisher";
-import { type IUserClient, UserClient } from "@/clients/user.client";
+import { sessionTokens } from "@/utils/injection-tokens";
+import { type ISessionInvitePublisher } from "@/clients/session-invite.publisher";
+import { type IUserClient } from "@/clients/user.client";
 import type { ISessionRepository } from "@/interfaces/session.interface";
 import {
 	toSessionResponse,
@@ -54,16 +52,16 @@ export interface IInvitationService {
 @injectable()
 export class InvitationService implements IInvitationService {
 	constructor(
-		@inject("ISessionService")
+		@inject(sessionTokens.sessionService)
 		private readonly sessionService: ISessionService,
-		@inject("IInvitationRepository")
+		@inject(sessionTokens.invitationRepository)
 		private readonly repository: IInvitationRepository,
-		@inject("IParticipantRepository")
+		@inject(sessionTokens.participantRepository)
 		private readonly participants: IParticipantRepository,
-		@inject("ISessionRepository")
+		@inject(sessionTokens.sessionRepository)
 		private readonly sessions: ISessionRepository,
-		@inject(UserClient) private readonly users: IUserClient,
-		@inject(SessionInvitePublisher)
+		@inject(sessionTokens.userClient) private readonly users: IUserClient,
+		@inject(sessionTokens.sessionInvitePublisher)
 		private readonly publisher: ISessionInvitePublisher,
 	) {}
 

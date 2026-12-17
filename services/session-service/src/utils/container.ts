@@ -1,6 +1,18 @@
-import { SessionInvitePublisher } from "@/clients/session-invite.publisher";
-import { UserClient } from "@/clients/user.client";
 import "reflect-metadata";
+import {
+	InvitationController,
+	type IInvitationController,
+} from "@/controllers/invitation.controller";
+import {
+	OrganizationClient,
+	type IOrganizationClient,
+} from "@/clients/organization.client";
+import { sessionTokens } from "@/utils/injection-tokens";
+import {
+	SessionInvitePublisher,
+	type ISessionInvitePublisher,
+} from "@/clients/session-invite.publisher";
+import { UserClient, type IUserClient } from "@/clients/user.client";
 import { container } from "tsyringe";
 import { SessionController } from "@/controllers/session.controller";
 import type { ISessionController } from "@/interfaces/session.interface";
@@ -15,31 +27,52 @@ import type { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 
 import type { IInvitationRepository } from "@/interfaces/invitation.interface";
 import { InvitationRepository } from "@/repositories/invitation.repository";
-import { InvitationService } from "@/services/invitation.service";
+import {
+	InvitationService,
+	type IInvitationService,
+} from "@/services/invitation.service";
 
 container.registerSingleton<IIdempotencyRepository>(
-	"IIdempotencyRepository",
+	sessionTokens.idempotencyRepository,
 	IdempotencyRepository,
 );
 container.registerSingleton<IParticipantRepository>(
-	"IParticipantRepository",
+	sessionTokens.participantRepository,
 	ParticipantRepository,
 );
 container.registerSingleton<ISessionRepository>(
-	"ISessionRepository",
+	sessionTokens.sessionRepository,
 	SessionRepository,
 );
-container.registerSingleton<ISessionService>("ISessionService", SessionService);
+container.registerSingleton<ISessionService>(
+	sessionTokens.sessionService,
+	SessionService,
+);
 container.registerSingleton<ISessionController>(
-	"ISessionController",
+	sessionTokens.sessionController,
 	SessionController,
 );
 
 container.registerSingleton<IInvitationRepository>(
-	"IInvitationRepository",
+	sessionTokens.invitationRepository,
 	InvitationRepository,
 );
-container.registerSingleton(InvitationService);
+container.registerSingleton<IInvitationService>(
+	sessionTokens.invitationService,
+	InvitationService,
+);
 
-container.registerSingleton(UserClient);
-container.registerSingleton(SessionInvitePublisher);
+container.registerSingleton<IUserClient>(sessionTokens.userClient, UserClient);
+container.registerSingleton<ISessionInvitePublisher>(
+	sessionTokens.sessionInvitePublisher,
+	SessionInvitePublisher,
+);
+
+container.registerSingleton<IInvitationController>(
+	sessionTokens.invitationController,
+	InvitationController,
+);
+container.registerSingleton<IOrganizationClient>(
+	sessionTokens.organizationClient,
+	OrganizationClient,
+);

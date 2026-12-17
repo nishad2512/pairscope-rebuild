@@ -1,15 +1,13 @@
+import { sessionTokens } from "@/utils/injection-tokens";
 import { getSignedGatewayPayload } from "@/middlewares/auth.middleware";
 import { guestGatewaySchema } from "@/validators/invitation.validator";
 import AppError from "@/utils/AppError";
 import { z } from "zod";
 import type { Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
-import { type IUserClient, UserClient } from "@/clients/user.client";
+import { type IUserClient } from "@/clients/user.client";
 import { successResponse } from "@/mappers/response.mapper";
-import {
-	type IInvitationService,
-	InvitationService,
-} from "@/services/invitation.service";
+import { type IInvitationService } from "@/services/invitation.service";
 import { StatusCode } from "@/utils/StatusEnum";
 
 export interface IInvitationController {
@@ -21,8 +19,9 @@ export interface IInvitationController {
 @injectable()
 export class InvitationController implements IInvitationController {
 	constructor(
-		@inject(InvitationService) private readonly service: IInvitationService,
-		@inject(UserClient) private readonly users: IUserClient,
+		@inject(sessionTokens.invitationService)
+		private readonly service: IInvitationService,
+		@inject(sessionTokens.userClient) private readonly users: IUserClient,
 	) {}
 
 	async issue(req: Request, res: Response): Promise<void> {

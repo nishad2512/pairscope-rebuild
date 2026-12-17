@@ -1,6 +1,6 @@
+import { sessionTokens } from "@/utils/injection-tokens";
 import {
     type IOrganizationClient,
-    OrganizationClient,
 } from "@/clients/organization.client";
 import {
     organizationSessionParamsSchema,
@@ -18,8 +18,8 @@ import { Request, Response } from "express";
 @injectable()
 export class SessionController implements ISessionController {
     constructor(
-        @inject("ISessionService") protected readonly serv: ISessionService,
-        @inject(OrganizationClient)
+        @inject(sessionTokens.sessionService) protected readonly serv: ISessionService,
+        @inject(sessionTokens.organizationClient)
         private readonly organizations: IOrganizationClient,
     ) {}
 

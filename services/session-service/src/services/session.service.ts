@@ -1,3 +1,4 @@
+import { sessionTokens } from "@/utils/injection-tokens";
 import {
     toParticipantResponse,
     type ParticipantResponse,
@@ -25,11 +26,11 @@ import { createHash } from "node:crypto";
 @injectable()
 export class SessionService implements ISessionService {
     constructor(
-        @inject("ISessionRepository")
+        @inject(sessionTokens.sessionRepository)
         private readonly sessionRepo: ISessionRepository,
-        @inject("IIdempotencyRepository")
+        @inject(sessionTokens.idempotencyRepository)
         private readonly idempotencyRepo: IIdempotencyRepository,
-        @inject("IParticipantRepository")
+        @inject(sessionTokens.participantRepository)
         private readonly participantRepo: IParticipantRepository,
     ) {}
 
