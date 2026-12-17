@@ -15,7 +15,7 @@ export function FormField({
             <input
                 {...props}
                 id={fieldId}
-                aria-required="true"
+                aria-required={props["aria-required"] ?? true}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
             />

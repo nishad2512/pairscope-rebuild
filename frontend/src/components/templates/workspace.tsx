@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import { LayoutGrid, LogOut, Users } from "lucide-react";
+import { Code2, LayoutGrid, LogOut, Users } from "lucide-react";
 import { Brand } from "../ui/brand";
 import { Button } from "../ui/button";
 import { errorMessage } from "../../lib/api";
@@ -33,6 +33,12 @@ export function Workspace({ admin }: { admin: boolean }) {
                         <LayoutGrid size={17} />
                         Overview
                     </NavLink>
+                    {!admin && (
+                        <NavLink to="/sessions">
+                            <Code2 size={17} />
+                            Sessions
+                        </NavLink>
+                    )}
                     {admin && (
                         <NavLink to="/admin/users">
                             <Users size={17} />

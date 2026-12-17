@@ -13,7 +13,7 @@ export interface AdminUser extends User {
     isBlocked: boolean;
 }
 
-const api = axios.create({ baseURL: "/api", withCredentials: true });
+export const api = axios.create({ baseURL: "/api", withCredentials: true });
 const sessionApi = axios.create({ baseURL: "/api", withCredentials: true });
 let accessToken: string | undefined;
 let refreshRequest: Promise<void> | undefined;
@@ -111,6 +111,7 @@ export const adminApi = {
 export function errorMessage(error: unknown) {
     if (axios.isAxiosError(error)) {
         return (
+            error.response?.data?.errors?.[0]?.message ??
             error.response?.data?.error?.[0]?.message ??
             error.response?.data?.message ??
             "Could not reach PairScope. Try again."
@@ -119,4 +120,17 @@ export function errorMessage(error: unknown) {
     return error instanceof Error
         ? error.message
         : "Something went wrong. Try again.";
+}
+
+export function currentUserId(): string | undefined {
+    try {
+        const payload = accessToken?.split(".")[1];
+        if (!payload) return undefined;
+        const { userId } = JSON.parse(
+            atob(payload.replaceAll("-", "+").replaceAll("_", "/")),
+        );
+        return typeof userId === "string" ? userId : undefined;
+    } catch {
+        return undefined;
+    }
 }

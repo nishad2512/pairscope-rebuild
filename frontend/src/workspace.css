@@ -159,3 +159,95 @@ th,
 .sidebar :focus-visible {
     outline-color: var(--rail-ink);
 }
+
+.page-heading,
+.resource-card-top,
+.form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.page-heading h1 {
+    overflow-wrap: anywhere;
+}
+.resource-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+.resource-card,
+.resource-form {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px;
+}
+.resource-card {
+    display: grid;
+    gap: 12px;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+    transition:
+        border-color 0.16s,
+        transform 0.16s;
+}
+a.resource-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+}
+.resource-card-top,
+.resource-card p,
+.detail-grid dt {
+    color: var(--muted);
+    font-size: 14px;
+}
+.workspace-badge {
+    text-transform: capitalize;
+    background: var(--tint);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+}
+.resource-form {
+    display: grid;
+    gap: 18px;
+    margin-top: 24px;
+    max-width: 760px;
+}
+.form-grid,
+.detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+    gap: 16px;
+}
+.field select,
+.field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.form-actions {
+    justify-content: flex-end;
+}
+.back-link {
+    display: inline-block;
+    color: var(--accent);
+    margin-bottom: 18px;
+    font-weight: 550;
+}
+.resource-state {
+    margin-top: 24px;
+}
+.detail-grid dd {
+    margin: 4px 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+    .resource-card {
+        transition: none;
+    }
+}

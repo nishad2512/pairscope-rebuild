@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AuthLayout from "./components/templates/auth-layout";
 import { AuthForm } from "./components/organisms/auth-form";
 import { UserManagement } from "./pages/user-management";
+import { SessionCreate, SessionDetails, SessionList } from "./pages/sessions";
 import { Dashboard } from "./pages/dashboard";
 import { Workspace } from "./components/templates/workspace";
 import { useSession } from "./stores/session";
@@ -57,6 +58,16 @@ function App() {
                 }
             >
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/sessions" element={<SessionList />} />
+                <Route path="/sessions/new" element={<SessionCreate />} />
+                <Route
+                    path="/sessions/:sessionId"
+                    element={<SessionDetails />}
+                />
+                <Route
+                    path="/sessions/:sessionId/edit"
+                    element={<SessionDetails edit />}
+                />
             </Route>
             <Route
                 path="/admin"

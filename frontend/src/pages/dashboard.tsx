@@ -28,8 +28,13 @@ export function Dashboard({ admin = false }: { admin?: boolean }) {
                 <p>
                     {admin
                         ? "Review accounts, block access, or revoke sessions."
-                        : "Session history will appear here when pairing is available."}
+                        : "See the pairing sessions you’ve created."}
                 </p>
+                {!admin && (
+                    <NavLink to="/sessions" className="action">
+                        View sessions <ArrowUpRight size={16} />
+                    </NavLink>
+                )}
                 {admin && (
                     <NavLink to="/admin/users" className="action">
                         Manage users <ArrowUpRight size={16} />

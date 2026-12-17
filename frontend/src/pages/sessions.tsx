@@ -1,0 +1,159 @@
+import { useCallback } from "react";
+import { ArrowUpRight, Code2, Plus } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
+import { SessionForm } from "../components/organisms/session-form";
+import { currentUserId } from "../lib/api";
+import { sessionsApi } from "../lib/workspace-api";
+import { useResource } from "../lib/use-resource";
+
+const displayDate = (value: string | null) =>
+    value
+        ? new Date(value).toLocaleString(undefined, {
+              dateStyle: "medium",
+              timeStyle: "short",
+          })
+        : "—";
+export function SessionList() {
+    const { data, error } = useResource(sessionsApi.list);
+
+    return (
+        <div className="dashboard-content">
+            <div className="page-heading">
+                <div>
+                    <h1>Sessions</h1>
+                    <p className="subtitle">Pairing sessions you’ve created.</p>
+                </div>
+                <Link to="/sessions/new" className="action">
+                    <Plus size={17} />
+                    Create session
+                </Link>
+            </div>
+            {error ? (
+                <p role="alert" className="error resource-state">
+                    {error}
+                </p>
+            ) : !data ? (
+                <p role="status" className="resource-state">
+                    Loading sessions…
+                </p>
+            ) : data.length ? (
+                <div className="resource-grid">
+                    {data.map((session) => (
+                        <Link
+                            to={`/sessions/${session.id}`}
+                            key={session.id}
+                            className="resource-card"
+                        >
+                            <div className="resource-card-top">
+                                <Code2 size={19} />
+                                <span className="workspace-badge">
+                                    {session.status.toLowerCase()}
+                                </span>
+                            </div>
+                            <h2>{session.title}</h2>
+                            <p>
+                                {session.language} ·{" "}
+                                {session.sessionType.toLowerCase()}
+                            </p>
+                            <div className="resource-card-top">
+                                <span>
+                                    {displayDate(
+                                        session.scheduledAt ??
+                                            session.createdAt,
+                                    )}
+                                </span>
+                                <ArrowUpRight size={17} />
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+            ) : (
+                <div className="resource-state resource-card">
+                    <h2>No sessions yet</h2>
+                    <p>Create a session to start pairing.</p>
+                </div>
+            )}
+        </div>
+    );
+}
+export function SessionCreate() {
+    return (
+        <div className="dashboard-content">
+            <Link className="back-link" to="/sessions">
+                ← Sessions
+            </Link>
+            <h1>Create session</h1>
+            <SessionForm />
+        </div>
+    );
+}
+export function SessionDetails({ edit = false }: { edit?: boolean }) {
+    const { sessionId = "" } = useParams();
+    const load = useCallback(
+        (signal: AbortSignal) => sessionsApi.detail(sessionId, signal),
+        [sessionId],
+    );
+    const { data, error } = useResource(load);
+    const owner = data?.creatorId === currentUserId();
+    return (
+        <div className="dashboard-content">
+            <Link className="back-link" to="/sessions">
+                ← Sessions
+            </Link>
+            {error ? (
+                <p role="alert" className="error resource-state">
+                    {error}
+                </p>
+            ) : !data ? (
+                <p role="status">Loading session…</p>
+            ) : (
+                <>
+                    <div className="page-heading">
+                        <div>
+                            <h1>{edit ? "Edit session" : data.title}</h1>
+                            <p className="subtitle">
+                                {data.sessionType.toLowerCase()} ·{" "}
+                                {data.language}
+                            </p>
+                        </div>
+                        {!edit && owner && (
+                            <Link
+                                className="action"
+                                to={`/sessions/${data.id}/edit`}
+                            >
+                                Edit session
+                            </Link>
+                        )}
+                    </div>
+                    {edit ? (
+                        owner ? (
+                            <SessionForm key={data.id} session={data} />
+                        ) : (
+                            <p className="error">
+                                Only the owner can edit this session.
+                            </p>
+                        )
+                    ) : (
+                        <div className="resource-form">
+                            <p>{data.description || "No description added."}</p>
+                            <dl className="detail-grid">
+                                <div>
+                                    <dt>Status</dt>
+                                    <dd>{data.status.toLowerCase()}</dd>
+                                </div>
+                                <div>
+                                    <dt>Scheduled start</dt>
+                                    <dd>{displayDate(data.scheduledAt)}</dd>
+                                </div>
+                                <div>
+                                    <dt>Expiration</dt>
+                                    <dd>{displayDate(data.expiresAt)}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    )}
+                </>
+            )}
+        </div>
+    );
+}
