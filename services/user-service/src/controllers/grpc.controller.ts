@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 import * as grpc from "@grpc/grpc-js";
 import { inject, injectable } from "tsyringe";
 import { IGuestTokenService } from "@/interfaces/refresh.interface";
@@ -14,6 +15,50 @@ import {
 	userLookupSchema,
 	userProfilesSchema,
 } from "@/validators/grpc.validator";
+
+function requireAcceptedInvitation(
+	metadata: grpc.Metadata,
+	request: ReturnType<typeof guestTokenSchema.parse>,
+): void {
+	const [timestamp] = metadata.get("x-invite-timestamp");
+	const [signature] = metadata.get("x-invite-signature");
+	const secret = process.env.ACCESS_SECRET;
+
+	if (
+		!secret ||
+		typeof timestamp !== "string" ||
+		!/^\d+$/.test(timestamp) ||
+		Math.abs(Date.now() - Number(timestamp)) > 30_000 ||
+		typeof signature !== "string" ||
+		!/^[a-f0-9]{64}$/.test(signature)
+	) {
+		throw new AppError(
+			StatusCode.Unauthorized,
+			"Accepted invitation proof required",
+		);
+	}
+
+	const { partId, sessionId, role, invitation_expires_at } = request;
+	const expected = createHmac("sha256", secret)
+		.update(
+			[
+				"guest-invitation-accepted",
+				timestamp,
+				partId,
+				sessionId,
+				role,
+				invitation_expires_at,
+			].join("\n"),
+		)
+		.digest();
+
+	if (!timingSafeEqual(expected, Buffer.from(signature, "hex"))) {
+		throw new AppError(
+			StatusCode.Unauthorized,
+			"Invalid accepted invitation proof",
+		);
+	}
+}
 
 @injectable()
 export class GrpcController {
@@ -64,8 +109,9 @@ export class GrpcController {
 		callback: grpc.sendUnaryData<{ token: string }>,
 	) {
 		try {
-			const { partId, sessionId, role, invitation_expires_at } =
-				guestTokenSchema.parse(call.request);
+			const request = guestTokenSchema.parse(call.request);
+			requireAcceptedInvitation(call.metadata, request);
+			const { partId, sessionId, role, invitation_expires_at } = request;
 			callback(null, {
 				token: this.tokens.generateGuestToken(
 					partId,
