@@ -5,7 +5,7 @@ import {
 	issueInvitationSchema,
 	redeemInvitationSchema,
 } from "@/validators/invitation.validator";
-import { getUser } from "@/middlewares/auth.middleware";
+import { getOptionalUser, getUser } from "@/middlewares/auth.middleware";
 import validate from "@/middlewares/validation";
 import {
 	createSessionSchema,
@@ -25,6 +25,7 @@ const invitations: IInvitationController = container.resolve(
 );
 router.post(
 	"/invitations/redeem",
+	getOptionalUser,
 	validate(redeemInvitationSchema),
 	invitations.redeem.bind(invitations),
 );

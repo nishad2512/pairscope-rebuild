@@ -1,3 +1,4 @@
+import type { Transaction } from "@/database/types";
 import { db } from "@/config/db";
 import { and, asc, eq } from "drizzle-orm";
 import { participants } from "@/database/models";
@@ -42,8 +43,12 @@ export class ParticipantRepository
         return row?.role ?? null;
     }
 
-    async hasParticipant(sessionId: string, userId: string): Promise<boolean> {
-        const [row] = await db
+    async hasParticipant(
+        sessionId: string,
+        userId: string,
+        tx?: Transaction,
+    ): Promise<boolean> {
+        const [row] = await this.getClient(tx)
             .select({ id: participants.id })
             .from(participants)
             .where(

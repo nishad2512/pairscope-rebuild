@@ -35,16 +35,27 @@ export class InvitationController implements IInvitationController {
 
 	async redeem(req: Request, res: Response): Promise<void> {
 		const { token, displayName } = req.body;
+		const userId = req.user?.userId;
+		const name = userId ? await this.users.displayName(userId) : displayName;
+		if (!name) {
+			throw new AppError(
+				StatusCode.BadRequest,
+				"Display name is required for guests",
+			);
+		}
 		const { participant, expiresAt } = await this.service.redeem(
 			token,
-			displayName,
+			name,
+			userId,
 		);
-		const accessToken = await this.users.issueGuestCredential({
-			partId: participant.id,
-			sessionId: participant.sessionId,
-			role: participant.role,
-			invitation_expires_at: expiresAt.toISOString(),
-		});
+		const accessToken = userId
+			? null
+			: await this.users.issueGuestCredential({
+					partId: participant.id,
+					sessionId: participant.sessionId,
+					role: participant.role,
+					invitation_expires_at: expiresAt.toISOString(),
+				});
 		res
 			.set("Cache-Control", "no-store")
 			.status(StatusCode.Ok)

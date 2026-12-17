@@ -93,7 +93,7 @@ export class InvitationService implements IInvitationService {
 		return { id: invitation.id, sessionId: invitation.sessionId, expiresAt };
 	}
 
-	async redeem(token: string, displayName: string) {
+	async redeem(token: string, displayName: string, userId?: string) {
 		const tokenHash = createHash("sha256").update(token).digest("hex");
 
 		return withTransaction(async (tx) => {
@@ -110,18 +110,31 @@ export class InvitationService implements IInvitationService {
 					"Invitation is no longer available",
 				);
 			}
-			if (invitation.invitedUserId || invitation.role === "OWNER") {
+			if (
+				(invitation.invitedUserId && invitation.invitedUserId !== userId) ||
+				invitation.role === "OWNER"
+			) {
 				throw new AppError(
 					StatusCode.Forbidden,
-					"Invitation cannot be used for guest access",
+					"Invitation cannot be redeemed by this participant",
 				);
 			}
 			assertSessionOpen(session, now);
+			if (
+				userId &&
+				(await this.participants.hasParticipant(session.id, userId, tx))
+			) {
+				throw new AppError(
+					StatusCode.Conflict,
+					"You are already a session participant",
+				);
+			}
 
 			const participant = await this.participants.create(
 				{
 					sessionId: session.id,
 					invitationId: invitation.id,
+					userId: userId ?? null,
 					displayName,
 					role: invitation.role,
 					joinedAt: now,

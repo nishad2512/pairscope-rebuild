@@ -38,6 +38,7 @@ export interface IInvitationService {
 	redeem(
 		token: string,
 		displayName: string,
+		userId?: string,
 	): Promise<{ participant: ParticipantResponse; expiresAt: Date }>;
 	guestSession(
 		sessionId: string,

@@ -37,6 +37,30 @@ export const getUser: RequestHandler = (req, _res, next) => {
 	next();
 };
 
+export const getOptionalUser: RequestHandler = (req, _res, next) => {
+	const {
+		authorization,
+		"x-user-payload": payload,
+		"x-gateway-timestamp": timestamp,
+		"x-gateway-signature": signature,
+	} = req.headers;
+	if (
+		[authorization, payload, timestamp, signature].some(
+			(header) => header !== undefined,
+		)
+	) {
+		const user = gatewayUserSchema.safeParse(getSignedGatewayPayload(req));
+		if (!user.success || user.data.exp * 1000 <= Date.now()) {
+			throw new AppError(
+				StatusCode.Unauthorized,
+				"Invalid or expired account credentials",
+			);
+		}
+		req.user = user.data;
+	}
+	next();
+};
+
 export const requireAdmin: RequestHandler = (req, _res, next) => {
 	if (req.user?.role !== "admin") {
 		throw new AppError(StatusCode.Forbidden, "Administrator access required");

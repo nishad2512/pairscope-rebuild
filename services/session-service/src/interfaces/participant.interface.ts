@@ -1,3 +1,4 @@
+import type { Transaction } from "@/database/types";
 import { participants } from "@/database/models";
 import { IBaseRepository } from "./base.interface";
 
@@ -12,5 +13,9 @@ export interface IParticipantRepository
         sessionId: string,
         userId: string,
     ): Promise<Participant["role"] | null>;
-    hasParticipant(sessionId: string, userId: string): Promise<boolean>;
+    hasParticipant(
+        sessionId: string,
+        userId: string,
+        tx?: Transaction,
+    ): Promise<boolean>;
 }
