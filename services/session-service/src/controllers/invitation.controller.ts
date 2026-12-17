@@ -6,6 +6,7 @@ import type { Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { UserClient } from "@/clients/user.client";
 import { successResponse } from "@/mappers/response.mapper";
+import { InvitationDeliveryService } from "@/services/invitation-delivery.service";
 import { InvitationService } from "@/services/invitation.service";
 import { StatusCode } from "@/utils/StatusEnum";
 
@@ -13,8 +14,22 @@ import { StatusCode } from "@/utils/StatusEnum";
 export class InvitationController {
 	constructor(
 		@inject(InvitationService) private readonly service: InvitationService,
+		@inject(InvitationDeliveryService)
+		private readonly delivery: InvitationDeliveryService,
 		@inject(UserClient) private readonly users: UserClient,
 	) {}
+
+	async issue(req: Request, res: Response): Promise<void> {
+		const sessionId = z.uuid().parse(req.params.sessionId);
+		const invitation = await this.delivery.send(
+			sessionId,
+			req.user!.userId,
+			req.body,
+		);
+		res
+			.status(StatusCode.Created)
+			.json(successResponse("Invitation sent", invitation));
+	}
 
 	async redeem(req: Request, res: Response): Promise<void> {
 		const { token, displayName } = req.body;

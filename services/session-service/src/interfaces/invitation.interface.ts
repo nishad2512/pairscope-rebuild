@@ -9,6 +9,7 @@ export type InvitationUpdate = Partial<InvitationInsert>;
 
 export interface IInvitationRepository
 	extends IBaseRepository<Invitation, InvitationInsert, InvitationUpdate> {
+	revokePending(id: string): Promise<void>;
 	findForRedemption(
 		tokenHash: string,
 		tx: Transaction,

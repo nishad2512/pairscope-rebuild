@@ -1,3 +1,4 @@
+import { SessionInvitePublisher } from "@/clients/session-invite.publisher";
 import { UserClient } from "@/clients/user.client";
 import "reflect-metadata";
 import { container } from "tsyringe";
@@ -41,3 +42,4 @@ container.registerSingleton<IInvitationRepository>(
 container.registerSingleton(InvitationService);
 
 container.registerSingleton(UserClient);
+container.registerSingleton(SessionInvitePublisher);

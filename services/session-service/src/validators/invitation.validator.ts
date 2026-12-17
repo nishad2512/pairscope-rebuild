@@ -12,3 +12,9 @@ export const guestGatewaySchema = z.object({
 	jti: z.uuid(),
 	exp: z.number().int().positive(),
 });
+
+export const issueInvitationSchema = z.object({
+	recipientEmail: z.email(),
+	role: z.enum(["INTERVIEWER", "CANDIDATE", "COLLABORATOR", "OBSERVER"]),
+	expiresAt: z.iso.datetime().transform((value) => new Date(value)),
+});

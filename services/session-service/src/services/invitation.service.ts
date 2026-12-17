@@ -19,6 +19,7 @@ interface IssueInvitation {
 	invitedBy: string;
 	role: Exclude<InvitationInsert["role"], "OWNER">;
 	expiresAt: Date;
+	invitedEmail?: string;
 }
 
 @injectable()
@@ -51,6 +52,7 @@ export class InvitationService {
 			role: input.role,
 			expiresAt: input.expiresAt,
 			tokenHash,
+			...(input.invitedEmail && { invitedEmail: input.invitedEmail }),
 		});
 
 		return {
@@ -59,6 +61,10 @@ export class InvitationService {
 			expiresAt: invitation.expiresAt.toISOString(),
 			token,
 		};
+	}
+
+	async revokePending(id: string): Promise<void> {
+		await this.repository.revokePending(id);
 	}
 
 	async redeem(token: string, displayName: string) {

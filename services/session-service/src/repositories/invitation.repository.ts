@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { sessions } from "@/database/models/session.model";
 import type { Transaction } from "@/database/types";
 import { invitations } from "@/database/models/invitation.model";
@@ -13,6 +13,13 @@ export class InvitationRepository
 	extends BaseRepository<typeof invitations, InvitationInsert, InvitationUpdate>
 	implements IInvitationRepository
 {
+	async revokePending(id: string): Promise<void> {
+		await this.getClient()
+			.update(invitations)
+			.set({ status: "REVOKED" })
+			.where(and(eq(invitations.id, id), eq(invitations.status, "PENDING")));
+	}
+
 	async findForRedemption(tokenHash: string, tx: Transaction) {
 		const [row] = await tx
 			.select({ invitation: invitations, session: sessions })

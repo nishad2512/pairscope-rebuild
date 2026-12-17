@@ -1,5 +1,8 @@
 import { InvitationController } from "@/controllers/invitation.controller";
-import { redeemInvitationSchema } from "@/validators/invitation.validator";
+import {
+	issueInvitationSchema,
+	redeemInvitationSchema,
+} from "@/validators/invitation.validator";
 import { getUser } from "@/middlewares/auth.middleware";
 import validate from "@/middlewares/validation";
 import {
@@ -24,6 +27,11 @@ router.post(
 router.get("/:sessionId/guest", invitations.guestSession.bind(invitations));
 
 router.use(getUser);
+router.post(
+	"/:sessionId/invitations",
+	validate(issueInvitationSchema),
+	invitations.issue.bind(invitations),
+);
 
 router
 	.route("/")
