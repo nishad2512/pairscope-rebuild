@@ -67,11 +67,11 @@ function App() {
                 <Route path="/sessions/new" element={<SessionCreate />} />
                 <Route
                     path="/sessions/:sessionId"
-                    element={<SessionDetails />}
+                    element={<SessionDetails key="session-details" />}
                 />
                 <Route
                     path="/sessions/:sessionId/edit"
-                    element={<SessionDetails edit />}
+                    element={<SessionDetails key="session-edit" edit />}
                 />
             </Route>
             <Route
