@@ -25,6 +25,7 @@ message GuestRequest {
   string partId = 1;
   string sessionId = 2;
   string role = 3;
+  optional string invitation_expires_at = 4; // RFC 3339 UTC
 }
 
 message GuestData {
