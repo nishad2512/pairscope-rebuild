@@ -101,6 +101,20 @@ services:
             postgres:
                 condition: service_healthy
 
+    rabbitmq:
+        image: rabbitmq:4-alpine
+        profiles: [messaging]
+        environment:
+            - RABBITMQ_DEFAULT_USER
+            - RABBITMQ_DEFAULT_PASS
+        expose: ["5672"]
+        networks: [backend]
+        healthcheck:
+            test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+
 networks:
     backend:
         internal: true
