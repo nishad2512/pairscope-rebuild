@@ -74,13 +74,13 @@ export const authApi = {
         const { data } = await sessionApi.post<{
             user: User;
             accessToken: string;
-        }>(
-            `/auth/${mode}`,
-            mode === "login"
-                ? { ...values, portal: admin ? "admin" : "workspace" }
-                : values,
-        );
+        }>(`/auth/${mode}`, values);
         accessToken = data.accessToken;
+        if (admin && data.user.role !== "admin") {
+            await this.logout();
+            window.dispatchEvent(new Event("pairscope:session-ended"));
+            throw new Error("This account does not have administrator access.");
+        }
         return data.user;
     },
     async profile() {

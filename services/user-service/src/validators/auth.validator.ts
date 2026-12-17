@@ -27,7 +27,6 @@ export const signupSchema = z
 export const loginSchema = z.object({
 	email: emailSchema,
 	password: z.string().trim(),
-	portal: z.enum(["workspace", "admin"]).optional(),
 });
 
 export type SignupDTO = z.infer<typeof signupSchema>;
