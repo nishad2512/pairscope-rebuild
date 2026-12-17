@@ -35,7 +35,12 @@ interface UserRpc extends Client {
 	): void;
 }
 
-export class UserClient {
+export interface IUserClient {
+	issueGuestCredential(request: GuestRequest): Promise<string>;
+	displayName(userId: string): Promise<string>;
+}
+
+export class UserClient implements IUserClient {
 	private client?: UserRpc;
 
 	private getClient() {

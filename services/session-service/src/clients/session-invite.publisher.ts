@@ -12,7 +12,11 @@ interface SessionInviteEvent {
 	inviterDisplayName: string;
 }
 
-export class SessionInvitePublisher {
+export interface ISessionInvitePublisher {
+	send(event: SessionInviteEvent): Promise<void>;
+}
+
+export class SessionInvitePublisher implements ISessionInvitePublisher {
 	async send(event: SessionInviteEvent): Promise<void> {
 		const url = process.env.RABBITMQ_URL;
 		if (!url)

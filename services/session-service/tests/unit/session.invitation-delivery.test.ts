@@ -1,18 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mock } from "vitest-mock-extended";
-import type { SessionInvitePublisher } from "@/clients/session-invite.publisher";
-import type { UserClient } from "@/clients/user.client";
+import type { ISessionInvitePublisher } from "@/clients/session-invite.publisher";
+import type { IUserClient } from "@/clients/user.client";
 import type { ISessionService } from "@/interfaces/session.interface";
 import type { SessionResponse } from "@/mappers/session.mapper";
 import { InvitationDeliveryService } from "@/services/invitation-delivery.service";
-import type { InvitationService } from "@/services/invitation.service";
+import type { IInvitationService } from "@/services/invitation.service";
 
 function setup() {
 	vi.stubEnv("FRONTEND_URL", "https://app.example");
-	const invitations = mock<InvitationService>();
+	const invitations = mock<IInvitationService>();
 	const sessions = mock<ISessionService>();
-	const users = mock<UserClient>();
-	const publisher = mock<SessionInvitePublisher>();
+	const users = mock<IUserClient>();
+	const publisher = mock<ISessionInvitePublisher>();
 	const service = new InvitationDeliveryService(
 		invitations,
 		sessions,

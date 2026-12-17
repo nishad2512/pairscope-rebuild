@@ -1,29 +1,42 @@
 import { randomUUID } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import type { z } from "zod";
-import { SessionInvitePublisher } from "@/clients/session-invite.publisher";
-import { UserClient } from "@/clients/user.client";
+import {
+	type ISessionInvitePublisher,
+	SessionInvitePublisher,
+} from "@/clients/session-invite.publisher";
+import { type IUserClient, UserClient } from "@/clients/user.client";
 import type { ISessionService } from "@/interfaces/session.interface";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
 import type { issueInvitationSchema } from "@/validators/invitation.validator";
-import { InvitationService } from "./invitation.service";
+import {
+	type IInvitationService,
+	type IssuedInvitation,
+	InvitationService,
+} from "./invitation.service";
 
-@injectable()
-export class InvitationDeliveryService {
-	constructor(
-		@inject(InvitationService) private readonly invitations: InvitationService,
-		@inject("ISessionService") private readonly sessions: ISessionService,
-		@inject(UserClient) private readonly users: UserClient,
-		@inject(SessionInvitePublisher)
-		private readonly publisher: SessionInvitePublisher,
-	) {}
+type InvitationEmail = z.output<typeof issueInvitationSchema>;
 
-	async send(
+export interface IInvitationDeliveryService {
+	send(
 		sessionId: string,
 		invitedBy: string,
-		input: z.output<typeof issueInvitationSchema>,
-	) {
+		input: InvitationEmail,
+	): Promise<Omit<IssuedInvitation, "token">>;
+}
+
+@injectable()
+export class InvitationDeliveryService implements IInvitationDeliveryService {
+	constructor(
+		@inject(InvitationService) private readonly invitations: IInvitationService,
+		@inject("ISessionService") private readonly sessions: ISessionService,
+		@inject(UserClient) private readonly users: IUserClient,
+		@inject(SessionInvitePublisher)
+		private readonly publisher: ISessionInvitePublisher,
+	) {}
+
+	async send(sessionId: string, invitedBy: string, input: InvitationEmail) {
 		await this.sessions.assertCanInvite(sessionId, invitedBy);
 		const session = await this.sessions.findById(sessionId, invitedBy);
 		const inviterDisplayName = await this.users.displayName(invitedBy);

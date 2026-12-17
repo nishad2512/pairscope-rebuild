@@ -1,9 +1,15 @@
 import type { ISessionRepository } from "@/interfaces/session.interface";
-import { toSessionResponse } from "@/mappers/session.mapper";
+import {
+	toSessionResponse,
+	type SessionResponse,
+} from "@/mappers/session.mapper";
 import { withTransaction } from "@/database/transaction-manager";
 import type { IParticipantRepository } from "@/interfaces/participant.interface";
 import type { Session } from "@/interfaces/session.interface";
-import { toParticipantResponse } from "@/mappers/participant.mapper";
+import {
+	toParticipantResponse,
+	type ParticipantResponse,
+} from "@/mappers/participant.mapper";
 import { createHash, randomBytes } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 import type {
@@ -22,8 +28,28 @@ interface IssueInvitation {
 	invitedEmail?: string;
 }
 
+export interface IssuedInvitation {
+	id: string;
+	sessionId: string;
+	expiresAt: string;
+	token: string;
+}
+
+export interface IInvitationService {
+	issue(input: IssueInvitation): Promise<IssuedInvitation>;
+	revokePending(id: string): Promise<void>;
+	redeem(
+		token: string,
+		displayName: string,
+	): Promise<{ participant: ParticipantResponse; expiresAt: Date }>;
+	guestSession(
+		sessionId: string,
+		participantId: string,
+	): Promise<SessionResponse>;
+}
+
 @injectable()
-export class InvitationService {
+export class InvitationService implements IInvitationService {
 	constructor(
 		@inject("ISessionService")
 		private readonly sessionService: ISessionService,

@@ -1,4 +1,4 @@
-import { InvitationController } from "@/controllers/invitation.controller";
+import { type IInvitationController, InvitationController } from "@/controllers/invitation.controller";
 import {
     issueInvitationSchema,
     redeemInvitationSchema,
@@ -17,7 +17,7 @@ import { container } from "tsyringe";
 const router = Router();
 const controller = container.resolve<ISessionController>("ISessionController");
 
-const invitations = container.resolve(InvitationController);
+const invitations: IInvitationController = container.resolve(InvitationController);
 router.post(
     "/invitations/redeem",
     validate(redeemInvitationSchema),

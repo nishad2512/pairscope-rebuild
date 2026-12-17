@@ -4,19 +4,31 @@ import AppError from "@/utils/AppError";
 import { z } from "zod";
 import type { Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
-import { UserClient } from "@/clients/user.client";
+import { type IUserClient, UserClient } from "@/clients/user.client";
 import { successResponse } from "@/mappers/response.mapper";
-import { InvitationDeliveryService } from "@/services/invitation-delivery.service";
-import { InvitationService } from "@/services/invitation.service";
+import {
+	type IInvitationDeliveryService,
+	InvitationDeliveryService,
+} from "@/services/invitation-delivery.service";
+import {
+	type IInvitationService,
+	InvitationService,
+} from "@/services/invitation.service";
 import { StatusCode } from "@/utils/StatusEnum";
 
+export interface IInvitationController {
+	issue(req: Request, res: Response): Promise<void>;
+	redeem(req: Request, res: Response): Promise<void>;
+	guestSession(req: Request, res: Response): Promise<void>;
+}
+
 @injectable()
-export class InvitationController {
+export class InvitationController implements IInvitationController {
 	constructor(
-		@inject(InvitationService) private readonly service: InvitationService,
+		@inject(InvitationService) private readonly service: IInvitationService,
 		@inject(InvitationDeliveryService)
-		private readonly delivery: InvitationDeliveryService,
-		@inject(UserClient) private readonly users: UserClient,
+		private readonly delivery: IInvitationDeliveryService,
+		@inject(UserClient) private readonly users: IUserClient,
 	) {}
 
 	async issue(req: Request, res: Response): Promise<void> {
