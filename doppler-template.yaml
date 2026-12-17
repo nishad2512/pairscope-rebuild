@@ -22,3 +22,16 @@ projects:
               SESSION_SERVICE_URL: ""
               ORG_DB_URL: ""
               ORG_SERVICE_URL: ""
+              FRONTEND_URL: ""
+              USER_SERVICE_GRPC_URL: ""
+              RABBITMQ_DEFAULT_USER: ""
+              RABBITMQ_DEFAULT_PASS: ""
+              # URL-encode the credentials if they contain special characters.
+              RABBITMQ_URL: ""
+              SMTP_HOST: ""
+              SMTP_PORT: ""
+              SMTP_REQUIRE_TLS: ""
+              SMTP_FROM: ""
+              # Fill both credentials for authenticated SMTP, or leave both blank.
+              SMTP_USER: ""
+              SMTP_PASS: ""
