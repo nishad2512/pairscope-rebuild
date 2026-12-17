@@ -1,0 +1,78 @@
+import { api } from "./api";
+import type { SessionInput } from "../validators/session.validator";
+
+interface Envelope<T> {
+    data: T;
+}
+
+export interface PairSession {
+    id: string;
+    title: string;
+    description: string | null;
+    creatorId: string;
+    orgId: string | null;
+    sessionType: "INTERVIEW" | "COLLABORATION";
+    language: string;
+    status: string;
+    scheduledAt: string | null;
+    expiresAt: string | null;
+    createdAt: string;
+}
+
+export const sessionsApi = {
+    async list(signal?: AbortSignal) {
+        const { data } = await api.get<Envelope<PairSession[]>>("/sessions", {
+            signal,
+        });
+        return data.data;
+    },
+    async detail(id: string, signal?: AbortSignal) {
+        const { data } = await api.get<Envelope<PairSession>>(
+            `/sessions/${id}`,
+            { signal },
+        );
+        return data.data;
+    },
+    async create(input: SessionInput, key: string, orgId: string | null) {
+        const { data } = await api.post<Envelope<{ session: PairSession }>>(
+            "/sessions",
+            { ...input, orgId },
+            {
+                headers: { "Idempotency-Key": key },
+            },
+        );
+        return data.data.session;
+    },
+    async update(id: string, input: Partial<SessionInput>) {
+        const { data } = await api.patch<Envelope<PairSession>>(
+            `/sessions/${id}`,
+            input,
+        );
+        return data.data;
+    },
+};
+
+export interface Organization {
+    id: string;
+    name: string;
+    slug: string;
+    ownerId: string;
+    tier: string | null;
+}
+export const organizationsApi = {
+    async list(signal?: AbortSignal) {
+        const { data } = await api.get<Envelope<Organization[]>>(
+            "/organizations",
+            { signal },
+        );
+        return data.data;
+    },
+    async create(input: { name: string; slug: string }, key: string) {
+        const { data } = await api.post<
+            Envelope<{ organization: Organization }>
+        >("/organizations", input, {
+            headers: { "Idempotency-Key": key },
+        });
+        return data.data.organization;
+    },
+};

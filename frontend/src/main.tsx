@@ -4,11 +4,14 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import AuthLayout from "./components/templates/auth-layout";
 import { AuthForm } from "./components/organisms/auth-form";
 import { UserManagement } from "./pages/user-management";
+import { SessionCreate, SessionDetails, SessionList } from "./pages/sessions";
+import { OrganizationSettings } from "./pages/organization-settings";
 import { Dashboard } from "./pages/dashboard";
 import { Workspace } from "./components/templates/workspace";
 import { useSession } from "./stores/session";
 import "@fontsource-variable/geist";
 import "./styles.css";
+import "./workspace.css";
 
 function App() {
     const { user, loading, restore, signIn, clear } = useSession();
@@ -56,6 +59,20 @@ function App() {
                 }
             >
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route
+                    path="/organization/settings"
+                    element={<OrganizationSettings />}
+                />
+                <Route path="/sessions" element={<SessionList />} />
+                <Route path="/sessions/new" element={<SessionCreate />} />
+                <Route
+                    path="/sessions/:sessionId"
+                    element={<SessionDetails key="session-details" />}
+                />
+                <Route
+                    path="/sessions/:sessionId/edit"
+                    element={<SessionDetails key="session-edit" edit />}
+                />
             </Route>
             <Route
                 path="/admin"

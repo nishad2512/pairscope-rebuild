@@ -1,7 +1,11 @@
-import { AccountStatus } from "../ui/account-status";
 import { useEffect, useState } from "react";
-import { Button } from "../ui/button";
+import { ChevronLeft, ChevronRight, Users } from "lucide-react";
 import { adminApi, errorMessage, type AdminUser } from "../../lib/api";
+import { AdminUserRow, type UserAction } from "../molecules/admin-user-row";
+import { ConfirmAction } from "../molecules/confirm-action";
+import { ActionToast, type ActionFeedback } from "../ui/action-toast";
+import { Button } from "../ui/button";
+import { Skeleton } from "../ui/skeleton";
 
 const pageSize = 20;
 
@@ -9,149 +13,211 @@ export function AdminPanel() {
     const [offset, setOffset] = useState(0);
     const [users, setUsers] = useState<AdminUser[]>([]);
     const [loading, setLoading] = useState(true);
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState("");
-    const [notice, setNotice] = useState("");
+    const [retry, setRetry] = useState(0);
+    const [pending, setPending] = useState<{
+        id: string;
+        action: UserAction;
+    }>();
+    const [confirmation, setConfirmation] = useState<{
+        user: AdminUser;
+        action: UserAction;
+    }>();
+    const [listError, setListError] = useState("");
+    const [feedback, setFeedback] = useState<ActionFeedback>();
 
     useEffect(() => {
-        let active = true;
+        const request = new AbortController();
         adminApi
-            .list(offset, pageSize)
-            .then((rows) => {
-                if (active) setUsers(rows);
-            })
-            .catch((failure) => {
-                if (active) setError(errorMessage(failure));
-            })
+            .list(offset, pageSize, request.signal)
+            .then(
+                (rows) => {
+                    if (!request.signal.aborted) setUsers(rows);
+                },
+                (failure) => {
+                    if (!request.signal.aborted)
+                        setListError(errorMessage(failure));
+                },
+            )
             .finally(() => {
-                if (active) setLoading(false);
+                if (!request.signal.aborted) setLoading(false);
             });
-        return () => {
-            active = false;
-        };
-    }, [offset]);
+        return () => request.abort();
+    }, [offset, retry]);
 
-    function changePage(next: number) {
+    function loadPage(next: number) {
         setLoading(true);
-        setError("");
-        setNotice("");
-        setOffset(next);
+        setListError("");
+        setFeedback(undefined);
+        if (next === offset) setRetry((value) => value + 1);
+        else setOffset(next);
     }
 
-    async function update(user: AdminUser, action: "status" | "revoke") {
-        const label =
-            action === "revoke"
-                ? "Revoke sessions for"
-                : user.isBlocked
-                  ? "Unblock"
-                  : "Block";
-        if (!window.confirm(`${label} ${user.email}?`)) return;
-        setBusy(true);
-        setError("");
-        setNotice("");
+    async function update(user: AdminUser, action: UserAction) {
+        if (pending) return;
+        setPending({ id: user.id, action });
+        setFeedback(undefined);
         try {
-            if (action === "revoke") await adminApi.revoke(user.id);
-            else await adminApi.setBlocked(user.id, !user.isBlocked);
-            setNotice(`${label} ${user.email} — done.`);
-            if (action === "status")
-                setUsers(await adminApi.list(offset, pageSize));
+            if (action === "revoke") {
+                await adminApi.revoke(user.id);
+                setFeedback({
+                    tone: "success",
+                    message: `Revoked sessions for ${user.displayName}.`,
+                });
+            } else {
+                const updated = await adminApi.setBlocked(
+                    user.id,
+                    !user.isBlocked,
+                );
+                setUsers((rows) =>
+                    rows.map((row) => (row.id === user.id ? updated : row)),
+                );
+                setFeedback({
+                    tone: "success",
+                    message: `${user.displayName} was ${updated.isBlocked ? "blocked" : "unblocked"}.`,
+                });
+            }
         } catch (failure) {
-            setError(errorMessage(failure));
+            setFeedback({ tone: "error", message: errorMessage(failure) });
         } finally {
-            setBusy(false);
+            setPending(undefined);
         }
     }
 
+    const confirmLabel =
+        confirmation?.action === "revoke"
+            ? "Revoke sessions"
+            : confirmation?.user.isBlocked
+              ? "Unblock user"
+              : "Block user";
+
     return (
-        <section className="card">
-            {error && (
-                <p className="error" role="alert">
-                    {error}
-                </p>
+        <section className="admin-directory" aria-label="User accounts">
+            {confirmation && (
+                <ConfirmAction
+                    title={`${confirmLabel}?`}
+                    description={confirmation.user.email}
+                    confirmLabel={confirmLabel}
+                    onCancel={() => setConfirmation(undefined)}
+                    onConfirm={() => {
+                        setConfirmation(undefined);
+                        void update(confirmation.user, confirmation.action);
+                    }}
+                />
             )}
-            {notice && <p role="status">{notice}</p>}
-            {loading ? (
-                <p role="status">Loading users…</p>
-            ) : (
-                <div className="overflow-x-auto">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>User</th>
-                                <th>Role</th>
-                                <th>Status</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {users.map((user) => (
-                                <tr key={user.id}>
-                                    <td>
-                                        <strong>{user.displayName}</strong>
-                                        <br />
-                                        <span>{user.email}</span>
-                                    </td>
-                                    <td>{user.role ?? "User"}</td>
-                                    <td>
-                                        <AccountStatus
-                                            blocked={user.isBlocked}
-                                        />
-                                    </td>
-                                    <td>
-                                        {user.role === "user" && (
-                                            <div className="flex flex-wrap gap-2">
-                                                <Button
-                                                    className="secondary"
-                                                    disabled={busy}
-                                                    onClick={() =>
-                                                        void update(
-                                                            user,
-                                                            "status",
-                                                        )
-                                                    }
-                                                >
-                                                    {user.isBlocked
-                                                        ? "Unblock"
-                                                        : "Block"}
-                                                </Button>
-                                                <Button
-                                                    className="secondary"
-                                                    disabled={busy}
-                                                    onClick={() =>
-                                                        void update(
-                                                            user,
-                                                            "revoke",
-                                                        )
-                                                    }
-                                                >
-                                                    Revoke sessions
-                                                </Button>
-                                            </div>
-                                        )}
-                                    </td>
+            {feedback && (
+                <ActionToast
+                    feedback={feedback}
+                    onDismiss={() => setFeedback(undefined)}
+                />
+            )}
+            <div className="admin-table-scroll">
+                <table aria-busy={loading}>
+                    <caption className="sr-only">User accounts</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">User</th>
+                            <th scope="col">Role</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {loading ? (
+                            Array.from({ length: 5 }, (_, index) => (
+                                <tr key={index} aria-hidden="true">
+                                    {Array.from({ length: 4 }, (_, column) => (
+                                        <td key={column}>
+                                            <Skeleton />
+                                        </td>
+                                    ))}
                                 </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                    {users.length === 0 && <p>No users on this page.</p>}
-                </div>
-            )}
-            <div className="mt-4 flex gap-2">
-                <Button
-                    className="secondary"
-                    disabled={!offset || loading || busy}
-                    onClick={() => changePage(offset - pageSize)}
-                >
-                    Previous
-                </Button>
-                <Button
-                    className="secondary"
-                    disabled={users.length < pageSize || loading || busy}
-                    onClick={() => changePage(offset + pageSize)}
-                >
-                    Next
-                </Button>
+                            ))
+                        ) : listError ? (
+                            <tr>
+                                <td colSpan={4}>
+                                    <div
+                                        className="directory-empty"
+                                        role="alert"
+                                    >
+                                        <strong>Couldn’t load users</strong>
+                                        <p>{listError}</p>
+                                        <Button
+                                            className="secondary"
+                                            onClick={() => loadPage(offset)}
+                                        >
+                                            Retry
+                                        </Button>
+                                    </div>
+                                </td>
+                            </tr>
+                        ) : users.length ? (
+                            users.map((user) => (
+                                <AdminUserRow
+                                    key={user.id}
+                                    user={user}
+                                    pending={
+                                        pending?.id === user.id
+                                            ? pending.action
+                                            : undefined
+                                    }
+                                    locked={!!pending}
+                                    onAction={(user, action) =>
+                                        setConfirmation({ user, action })
+                                    }
+                                />
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan={4}>
+                                    <div className="directory-empty">
+                                        <Users size={20} />
+                                        <strong>No users on this page</strong>
+                                        <p>
+                                            {offset
+                                                ? "Go to the previous page to see more accounts."
+                                                : "Accounts will appear here when users sign up."}
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
+                </table>
             </div>
+            <footer className="directory-footer">
+                <span role="status">
+                    {loading
+                        ? "Loading users…"
+                        : listError
+                          ? "Users unavailable"
+                          : users.length
+                            ? `Showing ${offset + 1}–${offset + users.length}`
+                            : "No users to show"}
+                </span>
+                <div>
+                    <Button
+                        className="secondary"
+                        disabled={!offset || loading || !!pending}
+                        onClick={() => loadPage(offset - pageSize)}
+                    >
+                        <ChevronLeft size={16} />
+                        Previous
+                    </Button>
+                    <Button
+                        className="secondary"
+                        disabled={
+                            users.length < pageSize ||
+                            loading ||
+                            !!pending ||
+                            !!listError
+                        }
+                        onClick={() => loadPage(offset + pageSize)}
+                    >
+                        Next
+                        <ChevronRight size={16} />
+                    </Button>
+                </div>
+            </footer>
         </section>
     );
 }

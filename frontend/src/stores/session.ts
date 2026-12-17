@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { authApi, type User } from "../lib/api";
 
+import { useWorkspace } from "./workspace";
+
 interface Session {
     user: User | null;
     loading: boolean;
@@ -25,7 +27,11 @@ export const useSession = create<Session>((set) => ({
     signIn: (user) => set({ user }),
     async signOut() {
         await authApi.logout();
+        useWorkspace.getState().selectOrganization(null);
         set({ user: null });
     },
-    clear: () => set({ user: null }),
+    clear: () => {
+        useWorkspace.getState().selectOrganization(null);
+        set({ user: null });
+    },
 }));
