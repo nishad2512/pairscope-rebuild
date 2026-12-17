@@ -13,3 +13,12 @@ export const accountStateSchema = z.object({
     role: z.enum(["user", "admin"]),
     isBlocked: z.boolean(),
 });
+
+export const guestAccessTokenSchema = z.object({
+    tokenType: z.literal("guest"),
+    userId: z.uuid(),
+    sessionId: z.uuid(),
+    role: z.enum(["INTERVIEWER", "CANDIDATE", "COLLABORATOR", "OBSERVER"]),
+    jti: z.uuid(),
+    exp: z.number().int().positive(),
+});

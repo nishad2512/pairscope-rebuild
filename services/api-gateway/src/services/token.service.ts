@@ -3,12 +3,23 @@ import { ITokenRepository } from "@/interfaces/token.interface";
 import {
     accessTokenSchema,
     accountStateSchema,
+    guestAccessTokenSchema,
 } from "@/validators/token.validator";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
 
 export class TokenService {
     constructor(private readonly repo: ITokenRepository) {}
+
+    public verifyGuest(token: string, sessionId: string) {
+        const result = guestAccessTokenSchema.safeParse(
+            jwt.verify(token, process.env.ACCESS_SECRET!, { algorithms: ["HS256"] }),
+        );
+        if (!result.success || result.data.sessionId !== sessionId) {
+            throw new AppError(StatusCode.Forbidden, "Guest does not have access to this session");
+        }
+        return result.data;
+    }
 
     public async verify(token: string) {
         const result = accessTokenSchema.safeParse(

@@ -7,7 +7,7 @@ import express, { Request } from "express";
 import { createServer } from "http";
 import { createProxyMiddleware } from "http-proxy-middleware";
 import rateLimit from "express-rate-limit";
-import { requireRegister, verifyUser } from "./middlewares/auth.middleware";
+import { authorizeSessionRequest, requireRegister, verifyUser } from "./middlewares/auth.middleware";
 import requestLogger from "./middlewares/request-logger";
 
 const userServiceUrl = process.env.USER_SERVICE_URL ?? "http://localhost:3001";
@@ -89,7 +89,7 @@ app.use(
     }),
 );
 
-app.use("/api/sessions", verifyUser, requireRegister);
+app.use("/api/sessions", authorizeSessionRequest);
 
 app.use(
     createProxyMiddleware({
