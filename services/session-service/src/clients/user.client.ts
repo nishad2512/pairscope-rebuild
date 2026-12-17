@@ -1,7 +1,9 @@
+import { createHmac } from "node:crypto";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import {
 	Client,
+	Metadata,
 	credentials,
 	loadPackageDefinition,
 	type ServiceError,
@@ -23,6 +25,7 @@ type Options = { deadline: number };
 interface UserRpc extends Client {
 	setGuestUser(
 		request: GuestRequest,
+		metadata: Metadata,
 		options: Options,
 		callback: Callback<{ token: string }>,
 	): void;
@@ -72,10 +75,35 @@ export class UserClient implements IUserClient {
 	}
 
 	async issueGuestCredential(request: GuestRequest): Promise<string> {
+		const secret = process.env.ACCESS_SECRET;
+		if (!secret)
+			throw new AppError(
+				StatusCode.ServiceUnavailable,
+				"Guest credential could not be issued",
+			);
+
+		const timestamp = Date.now().toString();
+		const signature = createHmac("sha256", secret)
+			.update(
+				[
+					"guest-invitation-accepted",
+					timestamp,
+					request.partId,
+					request.sessionId,
+					request.role,
+					request.invitation_expires_at,
+				].join("\n"),
+			)
+			.digest("hex");
+		const metadata = new Metadata();
+		metadata.set("x-invite-timestamp", timestamp);
+		metadata.set("x-invite-signature", signature);
+
 		const client = this.getClient();
 		return new Promise((resolve, reject) => {
 			client.setGuestUser(
 				request,
+				metadata,
 				{ deadline: Date.now() + 3000 },
 				(error, result) => {
 					if (error || !result?.token) {
