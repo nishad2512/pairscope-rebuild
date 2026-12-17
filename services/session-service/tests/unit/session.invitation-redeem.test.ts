@@ -1,3 +1,4 @@
+import type { ISessionRepository } from "@/interfaces/session.interface";
 import { describe, expect, it, vi } from "vitest";
 import { mock } from "vitest-mock-extended";
 import type { Transaction } from "@/database/types";

@@ -1,10 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { RequestHandler } from "express";
+import { Request, RequestHandler } from "express";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
 import { gatewayUserSchema } from "@/validators/auth.validator";
 
-export const getUser: RequestHandler = (req, _res, next) => {
+export function getSignedGatewayPayload(req: Request): unknown {
 	const payload = req.headers["x-user-payload"];
 	const timestamp = req.headers["x-gateway-timestamp"];
 	const signature = req.headers["x-gateway-signature"];
@@ -29,7 +29,11 @@ export const getUser: RequestHandler = (req, _res, next) => {
 	if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
 		throw new AppError(StatusCode.Unauthorized, "Invalid gateway signature");
 	}
-	req.user = gatewayUserSchema.parse(JSON.parse(payload));
+	return JSON.parse(payload);
+}
+
+export const getUser: RequestHandler = (req, _res, next) => {
+	req.user = gatewayUserSchema.parse(getSignedGatewayPayload(req));
 	next();
 };
 

@@ -1,3 +1,4 @@
+import type { ISessionRepository } from "@/interfaces/session.interface";
 import { createHash } from "node:crypto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { mock } from "vitest-mock-extended";
@@ -21,6 +22,7 @@ describe("InvitationService - Issue", () => {
 			sessions,
 			repository,
 			mock<IParticipantRepository>(),
+			mock<ISessionRepository>(),
 		);
 		const input = {
 			sessionId: "session-id",

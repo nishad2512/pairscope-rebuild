@@ -1,3 +1,4 @@
+import { UserClient } from "@/clients/user.client";
 import "reflect-metadata";
 import { container } from "tsyringe";
 import { SessionController } from "@/controllers/session.controller";
@@ -16,25 +17,27 @@ import { InvitationRepository } from "@/repositories/invitation.repository";
 import { InvitationService } from "@/services/invitation.service";
 
 container.registerSingleton<IIdempotencyRepository>(
-    "IIdempotencyRepository",
-    IdempotencyRepository,
+	"IIdempotencyRepository",
+	IdempotencyRepository,
 );
 container.registerSingleton<IParticipantRepository>(
-    "IParticipantRepository",
-    ParticipantRepository,
+	"IParticipantRepository",
+	ParticipantRepository,
 );
 container.registerSingleton<ISessionRepository>(
-    "ISessionRepository",
-    SessionRepository,
+	"ISessionRepository",
+	SessionRepository,
 );
 container.registerSingleton<ISessionService>("ISessionService", SessionService);
 container.registerSingleton<ISessionController>(
-    "ISessionController",
-    SessionController,
+	"ISessionController",
+	SessionController,
 );
 
 container.registerSingleton<IInvitationRepository>(
-    "IInvitationRepository",
-    InvitationRepository,
+	"IInvitationRepository",
+	InvitationRepository,
 );
 container.registerSingleton(InvitationService);
+
+container.registerSingleton(UserClient);

@@ -1,3 +1,5 @@
+import type { ISessionRepository } from "@/interfaces/session.interface";
+import { toSessionResponse } from "@/mappers/session.mapper";
 import { withTransaction } from "@/database/transaction-manager";
 import type { IParticipantRepository } from "@/interfaces/participant.interface";
 import type { Session } from "@/interfaces/session.interface";
@@ -28,6 +30,8 @@ export class InvitationService {
 		private readonly repository: IInvitationRepository,
 		@inject("IParticipantRepository")
 		private readonly participants: IParticipantRepository,
+		@inject("ISessionRepository")
+		private readonly sessions: ISessionRepository,
 	) {}
 
 	async issue(input: IssueInvitation) {
@@ -103,6 +107,38 @@ export class InvitationService {
 				expiresAt: invitation.expiresAt,
 			};
 		});
+	}
+	async guestSession(sessionId: string, participantId: string) {
+		const participant = await this.participants.findById(participantId);
+		if (
+			!participant?.invitationId ||
+			participant.sessionId !== sessionId ||
+			participant.leftAt ||
+			participant.userId
+		) {
+			throw new AppError(
+				StatusCode.Forbidden,
+				"Guest does not have access to this session",
+			);
+		}
+
+		const invitation = await this.repository.findById(participant.invitationId);
+		if (
+			!invitation ||
+			invitation.sessionId !== sessionId ||
+			invitation.status !== "ACCEPTED" ||
+			invitation.expiresAt <= new Date()
+		) {
+			throw new AppError(
+				StatusCode.Forbidden,
+				"Guest invitation is no longer valid",
+			);
+		}
+
+		const session = await this.sessions.findById(sessionId);
+		if (!session) throw new AppError(StatusCode.NotFound, "Session not found");
+		assertSessionOpen(session);
+		return toSessionResponse(session);
 	}
 }
 
