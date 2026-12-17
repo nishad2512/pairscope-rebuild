@@ -181,6 +181,19 @@ export class SessionService implements ISessionService {
         }
     }
 
+    async assertCanInvite(sessionId: string, userId: string): Promise<void> {
+        const session = await this.getSession(sessionId);
+        if (session.creatorId === userId) return;
+
+        const role = await this.participantRepo.findRole(sessionId, userId);
+        if (role !== "OWNER" && role !== "INTERVIEWER") {
+            throw new AppError(
+                StatusCode.Forbidden,
+                "Only session owners and interviewers can create invitations",
+            );
+        }
+    }
+
     async findById(id: string, userId: string): Promise<SessionResponse> {
         const session = await this.getSession(id);
         if (

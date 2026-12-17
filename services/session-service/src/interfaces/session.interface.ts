@@ -27,6 +27,7 @@ export interface ISessionRepository extends IBaseRepository<
 }
 
 export interface ISessionService {
+    assertCanInvite(sessionId: string, userId: string): Promise<void>;
     create(
         dto: CreateSessionDTO,
         userId: string,

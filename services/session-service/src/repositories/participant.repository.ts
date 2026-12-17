@@ -19,6 +19,20 @@ export class ParticipantRepository
     constructor() {
         super(participants, participants.id);
     }
+    async findRole(sessionId: string, userId: string) {
+        const [row] = await db
+            .select({ role: participants.role })
+            .from(participants)
+            .where(
+                and(
+                    eq(participants.sessionId, sessionId),
+                    eq(participants.userId, userId),
+                ),
+            )
+            .limit(1);
+        return row?.role ?? null;
+    }
+
     async hasParticipant(sessionId: string, userId: string): Promise<boolean> {
         const [row] = await db
             .select({ id: participants.id })

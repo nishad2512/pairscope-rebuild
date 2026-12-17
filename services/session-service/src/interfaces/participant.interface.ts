@@ -10,5 +10,9 @@ export interface IParticipantRepository extends IBaseRepository<
     ParticipantInsert,
     ParticipantUpdate
 > {
+    findRole(
+        sessionId: string,
+        userId: string,
+    ): Promise<Participant["role"] | null>;
     hasParticipant(sessionId: string, userId: string): Promise<boolean>;
 }
