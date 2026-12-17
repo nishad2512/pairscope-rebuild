@@ -1,3 +1,5 @@
+import type { ISessionInvitePublisher } from "@/clients/session-invite.publisher";
+import type { IUserClient } from "@/clients/user.client";
 import type { ISessionRepository } from "@/interfaces/session.interface";
 import { describe, expect, it, vi } from "vitest";
 import { mock } from "vitest-mock-extended";

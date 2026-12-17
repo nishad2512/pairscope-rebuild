@@ -7,10 +7,6 @@ import { inject, injectable } from "tsyringe";
 import { type IUserClient, UserClient } from "@/clients/user.client";
 import { successResponse } from "@/mappers/response.mapper";
 import {
-	type IInvitationDeliveryService,
-	InvitationDeliveryService,
-} from "@/services/invitation-delivery.service";
-import {
 	type IInvitationService,
 	InvitationService,
 } from "@/services/invitation.service";
@@ -26,18 +22,16 @@ export interface IInvitationController {
 export class InvitationController implements IInvitationController {
 	constructor(
 		@inject(InvitationService) private readonly service: IInvitationService,
-		@inject(InvitationDeliveryService)
-		private readonly delivery: IInvitationDeliveryService,
 		@inject(UserClient) private readonly users: IUserClient,
 	) {}
 
 	async issue(req: Request, res: Response): Promise<void> {
 		const sessionId = z.uuid().parse(req.params.sessionId);
-		const invitation = await this.delivery.send(
+		const invitation = await this.service.issue({
+			...req.body,
 			sessionId,
-			req.user!.userId,
-			req.body,
-		);
+			invitedBy: req.user!.userId,
+		});
 		res
 			.status(StatusCode.Created)
 			.json(successResponse("Invitation sent", invitation));
