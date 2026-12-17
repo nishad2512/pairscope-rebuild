@@ -1,4 +1,4 @@
-import { api } from "./api";
+import { api, guestApi } from "./api";
 import type { SessionInput } from "../validators/session.validator";
 
 interface Envelope<T> {
@@ -72,6 +72,26 @@ export const sessionsApi = {
         const { data } = await api.patch<Envelope<PairSession>>(
             `/sessions/${id}`,
             input,
+        );
+        return data.data;
+    },
+};
+
+export const invitationsApi = {
+    async redeem(token: string, displayName?: string) {
+        const client = displayName === undefined ? api : guestApi;
+        const { data } = await client.post<
+            Envelope<{
+                participant: SessionParticipant & { sessionId: string };
+                accessToken: string | null;
+            }>
+        >("/sessions/invitations/redeem", { token, displayName });
+        return data.data;
+    },
+    async guestSession(id: string, token: string, signal?: AbortSignal) {
+        const { data } = await guestApi.get<Envelope<PairSession>>(
+            `/sessions/${id}/guest`,
+            { signal, headers: { Authorization: `Bearer ${token}` } },
         );
         return data.data;
     },

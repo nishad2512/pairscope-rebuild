@@ -731,3 +731,66 @@ button.picker-trigger {
   display: block;
   opacity: 0.8;
 }
+
+.invitation-layout {
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 2rem;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+}
+
+.invitation-panel {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 29rem);
+  display: grid;
+  gap: 1rem;
+  padding: clamp(1.35rem, 5vw, 2.5rem);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.invitation-panel h1 {
+  font-size: clamp(1.75rem, 4vw, 2.4rem);
+  line-height: 1.08;
+  letter-spacing: -0.055em;
+  font-weight: 650;
+  margin: 0;
+}
+
+.invitation-panel > p:not(.error),
+.join-account span {
+  color: var(--muted);
+}
+
+.invitation-icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  background: var(--tint);
+}
+
+.join-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.join-form .back-link {
+  justify-self: center;
+  margin: 0;
+}
+
+.join-account {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.8rem 0.95rem;
+  background: var(--canvas);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}

@@ -14,6 +14,7 @@ export interface AdminUser extends User {
 }
 
 export const api = axios.create({ baseURL: "/api", withCredentials: true });
+export const guestApi = axios.create({ baseURL: "/api" });
 const sessionApi = axios.create({ baseURL: "/api", withCredentials: true });
 const invalidCredentials = "Invalid email or password";
 let accessToken: string | undefined;

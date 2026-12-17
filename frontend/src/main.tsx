@@ -1,6 +1,14 @@
+import { GuestSession, JoinInvitation } from "./pages/invitations";
+import { invitationTokenSchema } from "./validators/invitation.validator";
 import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import {
+    BrowserRouter,
+    Navigate,
+    Route,
+    Routes,
+    useLocation,
+} from "react-router-dom";
 import AuthLayout from "./components/templates/auth-layout";
 import { AuthForm } from "./components/organisms/auth-form";
 import { UserManagement } from "./pages/user-management";
@@ -15,6 +23,7 @@ import "./workspace.css";
 
 function App() {
     const { user, loading, restore, signIn, clear } = useSession();
+    const { state } = useLocation();
     useEffect(() => {
         window.addEventListener("pairscope:session-ended", clear);
         void restore();
@@ -30,8 +39,16 @@ function App() {
         );
     const home = user?.role === "admin" ? "/admin" : "/dashboard";
     function auth(mode: "login" | "signup", admin = false) {
-        if (user && (!admin || user.role === "admin"))
-            return <Navigate to={home} replace />;
+        if (user && (!admin || user.role === "admin")) {
+            const invitation = invitationTokenSchema.safeParse(
+                state?.invitationToken,
+            );
+            const destination =
+                !admin && invitation.success
+                    ? `/join#token=${invitation.data}`
+                    : home;
+            return <Navigate to={destination} replace />;
+        }
         return (
             <AuthLayout>
                 <AuthForm
@@ -46,6 +63,11 @@ function App() {
 
     return (
         <Routes>
+            <Route path="/join" element={<JoinInvitation />} />
+            <Route
+                path="/guest/sessions/:sessionId"
+                element={<GuestSession />}
+            />
             <Route path="/login" element={auth("login")} />
             <Route path="/signup" element={auth("signup")} />
             <Route path="/admin/login" element={auth("login", true)} />
