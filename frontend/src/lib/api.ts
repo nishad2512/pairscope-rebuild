@@ -75,15 +75,29 @@ export const authApi = {
             user: User;
             accessToken: string;
         }>(`/auth/${mode}`, values);
-        accessToken = data.accessToken;
-        if (admin && data.user.role !== "admin") {
-            await this.logout();
+        if (mode === "login" && (data.user.role === "admin") !== admin) {
+            accessToken = undefined;
             window.dispatchEvent(new Event("pairscope:session-ended"));
-            throw new Error("This account does not have administrator access.");
+            const message = admin
+                ? "This account does not have administrator access. Sign in at /login."
+                : "Administrator accounts must sign in at /admin/login.";
+            try {
+                await sessionApi.post("/user/logout", undefined, {
+                    headers: { Authorization: `Bearer ${data.accessToken}` },
+                });
+            } catch {
+                sessionStorage.setItem("pairscope:rejected-sign-in", "true");
+            }
+            throw new Error(message);
         }
+        sessionStorage.removeItem("pairscope:rejected-sign-in");
+        accessToken = data.accessToken;
         return data.user;
     },
     async profile() {
+        if (sessionStorage.getItem("pairscope:rejected-sign-in")) {
+            throw new Error("Sign in again using the correct page.");
+        }
         const { data } = await api.get<{ user: User }>("/user/me");
         return data.user;
     },
