@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { ArrowUpRight, Code2, Plus } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
+import { useWorkspace } from "../stores/workspace";
 import { SessionForm } from "../components/organisms/session-form";
 import { currentUserId } from "../lib/api";
 import { sessionsApi } from "../lib/workspace-api";
@@ -14,7 +15,11 @@ const displayDate = (value: string | null) =>
           })
         : "—";
 export function SessionList() {
-    const { data, error } = useResource(sessionsApi.list);
+    const organization = useWorkspace((state) => state.organization);
+    const { data: sessions, error } = useResource(sessionsApi.list);
+    const data = sessions?.filter(
+        (session) => (session.orgId ?? null) === (organization?.id ?? null),
+    );
 
     return (
         <div className="dashboard-content">
@@ -77,13 +82,14 @@ export function SessionList() {
     );
 }
 export function SessionCreate() {
+    const organization = useWorkspace((state) => state.organization);
     return (
         <div className="dashboard-content">
             <Link className="back-link" to="/sessions">
                 ← Sessions
             </Link>
             <h1>Create session</h1>
-            <SessionForm />
+            <SessionForm orgId={organization?.id ?? null} />
         </div>
     );
 }

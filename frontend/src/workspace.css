@@ -251,3 +251,89 @@ a.resource-card:hover {
         transition: none;
     }
 }
+
+.workspace-picker {
+    margin-top: auto;
+    min-width: 0;
+}
+button.picker-trigger {
+    width: 100%;
+    text-align: left;
+    padding: 7px;
+    border-radius: 8px;
+    transition: background 0.16s;
+}
+.picker-trigger:hover {
+    background: #ffffff18;
+}
+.picker-trigger > svg {
+    margin-left: auto;
+    flex-shrink: 0;
+}
+.workspace-dialog {
+    margin: auto;
+    width: min(440px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    color: var(--ink);
+}
+.workspace-dialog[open] {
+    display: grid;
+    gap: 9px;
+}
+.workspace-dialog::backdrop {
+    background: #17201970;
+}
+.picker-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+.picker-option,
+.picker-form {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+.picker-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+}
+.picker-option svg {
+    flex-shrink: 0;
+}
+.picker-option:hover,
+.picker-option[aria-pressed="true"] {
+    background: var(--tint);
+}
+.picker-create {
+    border-style: dashed;
+    color: var(--accent);
+}
+.picker-form {
+    display: grid;
+    gap: 11px;
+}
+.theme-option {
+    text-align: left;
+    text-transform: capitalize;
+}
+.theme-option[aria-pressed="true"] {
+    outline: 2px solid var(--accent);
+}
+.theme-swatch {
+    height: 64px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--rail) 65%, var(--tint) 65%);
+}
+@media (max-width: 850px) {
+    .workspace-picker .identity {
+        display: flex;
+    }
+}

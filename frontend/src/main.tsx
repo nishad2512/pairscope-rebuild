@@ -5,6 +5,7 @@ import AuthLayout from "./components/templates/auth-layout";
 import { AuthForm } from "./components/organisms/auth-form";
 import { UserManagement } from "./pages/user-management";
 import { SessionCreate, SessionDetails, SessionList } from "./pages/sessions";
+import { OrganizationSettings } from "./pages/organization-settings";
 import { Dashboard } from "./pages/dashboard";
 import { Workspace } from "./components/templates/workspace";
 import { useSession } from "./stores/session";
@@ -58,6 +59,10 @@ function App() {
                 }
             >
                 <Route path="/dashboard" element={<Dashboard />} />
+                <Route
+                    path="/organization/settings"
+                    element={<OrganizationSettings />}
+                />
                 <Route path="/sessions" element={<SessionList />} />
                 <Route path="/sessions/new" element={<SessionCreate />} />
                 <Route

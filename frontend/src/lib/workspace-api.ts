@@ -51,3 +51,28 @@ export const sessionsApi = {
         return data.data;
     },
 };
+
+export interface Organization {
+    id: string;
+    name: string;
+    slug: string;
+    ownerId: string;
+    tier: string | null;
+}
+export const organizationsApi = {
+    async list(signal?: AbortSignal) {
+        const { data } = await api.get<Envelope<Organization[]>>(
+            "/organizations",
+            { signal },
+        );
+        return data.data;
+    },
+    async create(input: { name: string; slug: string }, key: string) {
+        const { data } = await api.post<
+            Envelope<{ organization: Organization }>
+        >("/organizations", input, {
+            headers: { "Idempotency-Key": key },
+        });
+        return data.data.organization;
+    },
+};
