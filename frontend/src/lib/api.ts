@@ -13,9 +13,10 @@ export interface AdminUser extends User {
     isBlocked: boolean;
 }
 
-export const api = axios.create({ baseURL: "/api", withCredentials: true });
-export const guestApi = axios.create({ baseURL: "/api" });
-const sessionApi = axios.create({ baseURL: "/api", withCredentials: true });
+const apiBaseUrl = "/api/v1";
+export const api = axios.create({ baseURL: apiBaseUrl, withCredentials: true });
+export const guestApi = axios.create({ baseURL: apiBaseUrl });
+const sessionApi = axios.create({ baseURL: apiBaseUrl, withCredentials: true });
 const invalidCredentials = "Invalid email or password";
 let accessToken: string | undefined;
 let refreshRequest: Promise<void> | undefined;
