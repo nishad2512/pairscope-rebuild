@@ -40,7 +40,9 @@ export function Dashboard({ admin = false }: { admin?: boolean }) {
                 <p>
                     {admin
                         ? "Review accounts, block access, or revoke sessions."
-                        : "See the pairing sessions you’ve created."}
+                        : org
+                          ? "See the pairing sessions in your organization."
+                          : "See the pairing sessions you’ve participated in."}
                 </p>
                 {!admin && (
                     <NavLink to="/sessions" className="action">

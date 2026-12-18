@@ -27,10 +27,7 @@ export function SessionList() {
                 : sessionsApi.list(signal),
         [orgId],
     );
-    const { data: sessions, error } = useResource(load);
-    const data = orgId
-        ? sessions
-        : sessions?.filter((session) => !session.orgId);
+    const { data, error } = useResource(load);
 
     return (
         <div className="dashboard-content">
@@ -40,7 +37,7 @@ export function SessionList() {
                     <p className="subtitle">
                         {organization
                             ? `Sessions in ${organization.name}.`
-                            : "Pairing sessions you’ve created."}
+                            : "Pairing sessions you’ve participated in."}
                     </p>
                 </div>
                 <Link to="/sessions/new" className="action">
@@ -101,7 +98,10 @@ export function SessionList() {
             ) : (
                 <div className="resource-state resource-card">
                     <h2>No sessions yet</h2>
-                    <p>Create a session to start pairing.</p>
+                    <p>
+                        Create a session or accept an invitation to start
+                        pairing.
+                    </p>
                 </div>
             )}
         </div>
