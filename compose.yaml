@@ -65,6 +65,9 @@ services:
             USER_DB_URL: ${USER_DB_URL:?USER_DB_URL must be set in Doppler}
             ACCESS_SECRET: ${ACCESS_SECRET:?Run Compose through doppler run}
             REFRESH_SECRET: ${REFRESH_SECRET:?Run Compose through doppler run}
+            ACCESS_TOKEN_MAX_AGE: ${ACCESS_TOKEN_MAX_AGE:-}
+            REFRESH_TOKEN_MAX_AGE: ${REFRESH_TOKEN_MAX_AGE:-}
+            GUEST_TOKEN_MAX_AGE: ${GUEST_TOKEN_MAX_AGE:-}
         expose: ["3001", "50051"]
         networks: [backend]
         depends_on:

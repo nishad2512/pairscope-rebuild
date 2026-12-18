@@ -13,6 +13,10 @@ projects:
               USER_DB_URL: ""
               ACCESS_SECRET: ""
               REFRESH_SECRET: ""
+              # JWT max ages in seconds.
+              ACCESS_TOKEN_MAX_AGE: ""
+              REFRESH_TOKEN_MAX_AGE: ""
+              GUEST_TOKEN_MAX_AGE: ""
               POSTGRES_USER: ""
               POSTGRES_PASSWORD: ""
               USER_SERVICE_URL: ""
