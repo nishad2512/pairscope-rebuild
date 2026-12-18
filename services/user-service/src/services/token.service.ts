@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import * as jwt from "jsonwebtoken";
 import { inject, injectable } from "tsyringe";
+import { tokenConfig } from "@/config/token";
 import { IBlacklistRepository } from "@/interfaces/blacklist.interface";
 import { IHashService } from "@/interfaces/hash.interface";
 import {
@@ -31,7 +32,7 @@ export class TokenService implements ITokenService {
 		const now = Math.floor(Date.now() / 1000);
 		const exp = Math.min(
 			Math.floor(Date.parse(invitationExpiresAt) / 1000),
-			now + 900,
+			now + tokenConfig.GUEST_TOKEN_MAX_AGE,
 		);
 		if (!Number.isFinite(exp) || exp <= now) {
 			throw new AppError(StatusCode.Unauthorized, "Invitation has expired");
@@ -60,7 +61,7 @@ export class TokenService implements ITokenService {
 				authEpoch,
 			},
 			process.env.ACCESS_SECRET!,
-			{ expiresIn: "15m" },
+			{ expiresIn: tokenConfig.ACCESS_TOKEN_MAX_AGE },
 		);
 	}
 
@@ -69,18 +70,14 @@ export class TokenService implements ITokenService {
 		currentTokenId: string,
 		tokenVersion = 0,
 	) {
+		const exp =
+			Math.floor(Date.now() / 1000) + tokenConfig.REFRESH_TOKEN_MAX_AGE;
 		const token = jwt.sign(
-			{ userId, currentTokenId, tokenVersion },
+			{ userId, currentTokenId, tokenVersion, exp },
 			process.env.REFRESH_SECRET!,
-			{
-				expiresIn: "30d",
-			},
 		);
-
 		const currentTokenHash = await this.hasher.hash(token);
-
-		const expiresAt = new Date();
-		expiresAt.setDate(expiresAt.getDate() + 30);
+		const expiresAt = new Date(exp * 1000);
 
 		await this.repo.create({
 			userId,
@@ -102,22 +99,24 @@ export class TokenService implements ITokenService {
 			throw new AppError(StatusCode.Unauthorized, "Invalid Credentials");
 		}
 
+		const now = Math.floor(Date.now() / 1000);
+		const exp = Math.min(
+			Math.floor(tokenFamily.expiresAt.getTime() / 1000),
+			now + tokenConfig.REFRESH_TOKEN_MAX_AGE,
+		);
+		if (exp <= now)
+			throw new AppError(StatusCode.Unauthorized, "Invalid Credentials");
+
 		const token = jwt.sign(
 			{
 				userId: tokenFamily.userId,
 				currentTokenId: newTokenId,
 				tokenVersion,
+				exp,
 			},
 			process.env.REFRESH_SECRET!,
-			{
-				expiresIn: "30d",
-			},
 		);
-
 		const currentTokenHash = await this.hasher.hash(token);
-
-		const expiresAt = new Date();
-		expiresAt.setDate(expiresAt.getDate() + 30);
 
 		const data = {
 			currentTokenHash,

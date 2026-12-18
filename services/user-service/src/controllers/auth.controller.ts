@@ -1,3 +1,4 @@
+import { decode } from "jsonwebtoken";
 import { Request, Response } from "express";
 import { inject, injectable } from "tsyringe";
 import { IUserService } from "@/interfaces/user.interface";
@@ -11,11 +12,22 @@ export class AuthController {
 	constructor(@inject("IUserService") private readonly serv: IUserService) {}
 
 	private setRefreshToken(res: Response, token: string) {
+		const payload = decode(token);
+		if (
+			!payload ||
+			typeof payload === "string" ||
+			typeof payload.exp !== "number"
+		) {
+			throw new AppError(
+				StatusCode.InternalServerError,
+				"Invalid refresh token",
+			);
+		}
 		res.cookie(REFRESH_COOKIE_NAME, token, {
 			httpOnly: true,
 			secure: process.env.NODE_ENV === "production",
 			sameSite: "strict",
-			maxAge: 30 * 24 * 60 * 60 * 1000,
+			maxAge: Math.max(0, payload.exp * 1000 - Date.now()),
 		});
 	}
 
