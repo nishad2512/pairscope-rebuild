@@ -5,10 +5,10 @@ import {
     SessionUpdate,
 } from "@/interfaces/session.interface";
 import { BaseRepository } from "./base.repository";
-import { sessions } from "@/database/models";
+import { participants, sessions } from "@/database/models";
 import { db } from "@/config/db";
 import type { UpdateSessionDTO } from "@/validators/session.validator";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, getTableColumns } from "drizzle-orm";
 
 export class SessionRepository
     extends BaseRepository<typeof sessions, SessionInsert, SessionUpdate>
@@ -48,9 +48,11 @@ export class SessionRepository
     }
 
     async getSessionByUser(userId: string): Promise<Session[]> {
-        return await db
-            .select()
-            .from(sessions)
-            .where(eq(sessions.creatorId, userId));
+        return db
+            .select(getTableColumns(sessions))
+            .from(participants)
+            .innerJoin(sessions, eq(sessions.id, participants.sessionId))
+            .where(eq(participants.userId, userId))
+            .orderBy(desc(sessions.createdAt), desc(sessions.id));
     }
 }

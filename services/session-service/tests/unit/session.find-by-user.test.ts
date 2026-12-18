@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
 	createdAt,
 	ownerId,
+	outsiderId,
 	sessionId,
 	sessionRow,
 	setupSessionService,
@@ -14,11 +15,11 @@ describe("SessionService - find-by-user", () => {
 		context = setupSessionService();
 	});
 
-	it("looks up the requested user's sessions and maps every result", async () => {
+	it("maps owned and joined sessions returned for the requested participant", async () => {
 		const { service, sessionRepo } = context;
 		sessionRepo.getSessionByUser.mockResolvedValue([
 			sessionRow,
-			{ ...sessionRow, id: "second-session" },
+			{ ...sessionRow, id: "second-session", creatorId: outsiderId },
 		]);
 
 		const results = await service.findByUser(ownerId);
@@ -26,7 +27,11 @@ describe("SessionService - find-by-user", () => {
 		expect(sessionRepo.getSessionByUser).toHaveBeenCalledWith(ownerId);
 		expect(results).toMatchObject([
 			{ id: sessionId, createdAt: createdAt.toISOString() },
-			{ id: "second-session", createdAt: createdAt.toISOString() },
+			{
+				id: "second-session",
+				creatorId: outsiderId,
+				createdAt: createdAt.toISOString(),
+			},
 		]);
 	});
 
