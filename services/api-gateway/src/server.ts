@@ -13,6 +13,7 @@ import requestLogger from "./middlewares/request-logger";
 const userServiceUrl = process.env.USER_SERVICE_URL ?? "http://localhost:3001";
 
 const app = express();
+const apiV1 = express.Router();
 const httpServer = createServer(app);
 const PORT = process.env.PORT || 3000;
 
@@ -34,12 +35,11 @@ app.use(
     }),
 );
 
-app.use(
+apiV1.use(
     createProxyMiddleware({
         target: userServiceUrl,
-        pathFilter: "/api/auth/**",
+        pathFilter: "/auth/**",
         changeOrigin: true,
-        pathRewrite: { "^/api": "" },
         proxyTimeout: 10_000,
         timeout: 10_000,
         on: {
@@ -52,14 +52,13 @@ app.use(
     }),
 );
 
-app.use(["/api/user", "/api/admin"], verifyUser, requireRegister);
+apiV1.use(["/user", "/admin"], verifyUser, requireRegister);
 
-app.use(
+apiV1.use(
     createProxyMiddleware({
         target: userServiceUrl,
-        pathFilter: ["/api/user/**", "/api/admin/**"],
+        pathFilter: ["/user/**", "/admin/**"],
         changeOrigin: true,
-        pathRewrite: { "^/api": "" },
         proxyTimeout: 10_000,
         timeout: 10_000,
         on: {
@@ -71,7 +70,7 @@ app.use(
                 if (req.user) {
                     const payload = JSON.stringify(req.user);
                     const timestamp = Date.now().toString();
-                    const url = req.url.replace(/^\/api/, "");
+                    const url = req.url;
                     const signature = createHmac(
                         "sha256",
                         process.env.ACCESS_SECRET!,
@@ -89,14 +88,13 @@ app.use(
     }),
 );
 
-app.use("/api/sessions", authorizeSessionRequest);
+apiV1.use("/sessions", authorizeSessionRequest);
 
-app.use(
+apiV1.use(
     createProxyMiddleware({
         target: process.env.SESSOIN_SERVICE_URL ?? "http://session-service:3002",
-        pathFilter: "/api/sessions",
+        pathFilter: "/sessions",
         changeOrigin: true,
-        pathRewrite: { "^/api": "" },
         proxyTimeout: 10_000,
         timeout: 10_000,
         on: {
@@ -108,7 +106,7 @@ app.use(
                 if (req.user) {
                     const payload = JSON.stringify(req.user);
                     const timestamp = Date.now().toString();
-                    const url = req.url.replace(/^\/api/, "");
+                    const url = req.url;
                     const signature = createHmac(
                         "sha256",
                         process.env.ACCESS_SECRET!,
@@ -126,14 +124,13 @@ app.use(
     }),
 );
 
-app.use("/api/organizations", verifyUser, requireRegister);
+apiV1.use("/organizations", verifyUser, requireRegister);
 
-app.use(
+apiV1.use(
     createProxyMiddleware({
         target: process.env.ORG_SERVICE_URL ?? "http://org-service:3003",
-        pathFilter: "/api/organizations",
+        pathFilter: "/organizations",
         changeOrigin: true,
-        pathRewrite: { "^/api": "" },
         proxyTimeout: 10_000,
         timeout: 10_000,
         on: {
@@ -145,7 +142,7 @@ app.use(
                 if (req.user) {
                     const payload = JSON.stringify(req.user);
                     const timestamp = Date.now().toString();
-                    const url = req.url.replace(/^\/api/, "");
+                    const url = req.url;
                     const signature = createHmac(
                         "sha256",
                         process.env.ACCESS_SECRET!,
@@ -162,6 +159,8 @@ app.use(
         },
     }),
 );
+
+app.use(["/api/v1", "/api"], apiV1);
 
 app.use((_req, res) =>
     res
