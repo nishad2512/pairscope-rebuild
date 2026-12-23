@@ -43,6 +43,7 @@ export interface ISessionService {
     findById(id: string, userId: string): Promise<SessionResponse>;
     delete(id: string, userId: string): Promise<boolean>;
     findByUser(userId: string): Promise<SessionResponse[]>;
+    requireInterviewer(sessionId: string, userId: string): Promise<void>;
 }
 
 export interface ISessionController {

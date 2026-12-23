@@ -181,6 +181,22 @@ export class SessionService implements ISessionService {
         }
     }
 
+    public async requireInterviewer(
+        id: string,
+        userId: string,
+    ): Promise<void> {
+        const session = await this.getSession(id);
+        if (session.creatorId == userId) return;
+
+        const role = await this.participantRepo.findRole(id, userId);
+        if (role !== "OWNER" && role !== "INTERVIEWER") {
+            throw new AppError(
+                StatusCode.Forbidden,
+                "You have no access to this action",
+            );
+        }
+    }
+
     async findById(id: string, userId: string): Promise<SessionResponse> {
         const session = await this.getSession(id);
         if (

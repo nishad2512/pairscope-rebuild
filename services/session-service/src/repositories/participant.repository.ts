@@ -1,6 +1,6 @@
 import { db } from "@/config/db";
 import { and, eq } from "drizzle-orm";
-import { participants } from "@/database/models";
+import { participants, roleEnum } from "@/database/models";
 import { BaseRepository } from "./base.repository";
 import {
     IParticipantRepository,
@@ -31,5 +31,20 @@ export class ParticipantRepository
             )
             .limit(1);
         return row !== undefined;
+    }
+
+    async findRole(sessionId: string, userId: string): Promise<string | null> {
+        const [row] = await db
+            .select({ role: participants.role })
+            .from(participants)
+            .where(
+                and(
+                    eq(participants.sessionId, sessionId),
+                    eq(participants.userId, userId),
+                ),
+            )
+            .limit(1);
+
+        return row?.role ?? null;
     }
 }
