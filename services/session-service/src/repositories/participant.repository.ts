@@ -1,6 +1,6 @@
 import { db } from "@/config/db";
 import { and, eq } from "drizzle-orm";
-import { participants, roleEnum } from "@/database/models";
+import { participants } from "@/database/models";
 import { BaseRepository } from "./base.repository";
 import {
     IParticipantRepository,

@@ -1,6 +1,6 @@
 import { invitations } from "@/database/models/invitation.model";
 import { IBaseRepository } from "@/interfaces/base.interface";
-import { InvitationResponse, toInvitationResponse } from "@/mappers/invitation.mapper";
+import { InvitationResponse } from "@/mappers/invitation.mapper";
 import { CreateInvitationDTO } from "@/validators/invitation.validator";
 
 export type Invitation = typeof invitations.$inferSelect;
