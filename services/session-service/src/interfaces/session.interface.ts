@@ -44,6 +44,7 @@ export interface ISessionService {
     delete(id: string, userId: string): Promise<boolean>;
     findByUser(userId: string): Promise<SessionResponse[]>;
     requireInterviewer(sessionId: string, userId: string): Promise<void>;
+    hashRequestPayload(payload: unknown): string;
 }
 
 export interface ISessionController {

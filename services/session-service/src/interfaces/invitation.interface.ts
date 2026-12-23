@@ -18,5 +18,11 @@ export interface IInvitationService {
         dto: CreateInvitationDTO,
         userId: string,
         sessionId: string,
-    ): Promise<InvitationResponse>;
+        key: string
+    ): Promise<{
+        statusCode: number,
+        data: {
+            invitation: InvitationResponse
+        }
+    }>;
 }

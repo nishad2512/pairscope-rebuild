@@ -1,4 +1,6 @@
+import { withTransaction } from "@/database/transaction-manager";
 import { IUserService } from "@/interfaces/auth.interface";
+import { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 import {
     IInvitationRepository,
     IInvitationService,
@@ -8,6 +10,8 @@ import {
     InvitationResponse,
     toInvitationResponse,
 } from "@/mappers/invitation.mapper";
+import AppError from "@/utils/AppError";
+import { StatusCode } from "@/utils/StatusEnum";
 import { CreateInvitationDTO } from "@/validators/invitation.validator";
 import { createHash, randomBytes } from "node:crypto";
 import { inject } from "tsyringe";
@@ -23,33 +27,102 @@ export class InventoryService implements IInvitationService {
         @inject("ISessionService")
         private readonly sessionServ: ISessionService,
         @inject("IUserService") private readonly userServ: IUserService,
+        @inject("IIdempotencyRepository")
+        private readonly idemRepo: IIdempotencyRepository,
     ) {}
 
     async create(
         dto: CreateInvitationDTO,
         userId: string,
         sessionId: string,
-    ): Promise<InvitationResponse> {
+        key: string,
+    ): Promise<{
+        statusCode: number;
+        data: { invitation: InvitationResponse };
+    }> {
         await this.sessionServ.requireInterviewer(sessionId, userId);
+        const operation = "CREATE_INVITATION";
+        const requestHash = this.sessionServ.hashRequestPayload(dto);
 
-        let user;
-        if (dto?.email) {
-            user = await this.userServ.getUserData(dto.email);
-        }
+        return await withTransaction(async (tx) => {
+            const existing = await this.idemRepo.findByKey(
+                key,
+                userId,
+                operation,
+            );
 
-        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-        const token = randomBytes(32).toString("hex");
-        const tokenHash = hashToken(token);
-        const result = await this.repo.create({
-            sessionId,
-            invitedBy: userId,
-            role: dto.role,
-            invitedEmail: dto.email,
-            invitedUserId: user?.id ?? null,
-            expiresAt,
-            tokenHash,
+            if (existing) {
+                if (existing.requestHash !== requestHash) {
+                    throw new AppError(
+                        StatusCode.BadRequest,
+                        "Idempotency key cannot be reused with a different request payload",
+                    );
+                }
+                if (
+                    existing.statusCode === null ||
+                    existing.responseBody === null
+                ) {
+                    throw new AppError(
+                        StatusCode.Conflict,
+                        "A request with this idempotency key is already in progress",
+                    );
+                }
+                const stored = existing.responseBody as {
+                    invitation: InvitationResponse;
+                };
+                return {
+                    statusCode: existing.statusCode,
+                    data: {
+                        invitation: toInvitationResponse(stored.invitation),
+                    },
+                };
+            }
+            const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+            const keyRecord = await this.idemRepo.create(
+                {
+                    key,
+                    expiresAt,
+                    operation,
+                    requestHash,
+                    userId,
+                },
+                tx,
+            );
+
+            let user;
+            if (dto?.email) {
+                user = await this.userServ.getUserData(dto.email);
+            }
+
+            const token = randomBytes(32).toString("hex");
+            const tokenHash = hashToken(token);
+            const invitation = await this.repo.create(
+                {
+                    sessionId,
+                    invitedBy: userId,
+                    role: dto.role,
+                    invitedEmail: dto.email,
+                    invitedUserId: user?.id ?? null,
+                    expiresAt,
+                    tokenHash,
+                },
+                tx,
+            );
+
+            await this.idemRepo.update(
+                keyRecord.id,
+                {
+                    statusCode: StatusCode.Created,
+                    responseBody: { invitation },
+                },
+                tx,
+            );
+
+            return {
+                statusCode: StatusCode.Created,
+                data: { invitation: toInvitationResponse(invitation) },
+            };
         });
-
-        return toInvitationResponse(result);
     }
 }

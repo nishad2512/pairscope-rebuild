@@ -33,7 +33,7 @@ export class SessionService implements ISessionService {
         private readonly participantRepo: IParticipantRepository,
     ) {}
 
-    protected hashRequestPayload(payload: unknown): string {
+    public hashRequestPayload(payload: unknown): string {
         const canonicalize = (value: unknown): unknown => {
             if (value instanceof Date) return value.toISOString();
             if (Array.isArray(value)) return value.map(canonicalize);
