@@ -72,3 +72,7 @@ export class SessionController implements ISessionController {
         );
     }
 }
+
+
+// invitation per user - will need to create invitation link as many as the users
+// common link for multiple users !!

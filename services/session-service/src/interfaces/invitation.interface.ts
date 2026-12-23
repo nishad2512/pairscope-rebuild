@@ -1,5 +1,6 @@
 import { invitations } from "@/database/models/invitation.model";
 import { IBaseRepository } from "@/interfaces/base.interface";
+import { CreateInvitationDTO } from "@/validators/invitation.validator";
 
 export type Invitation = typeof invitations.$inferSelect;
 export type InvitationInsert = typeof invitations.$inferInsert;
@@ -10,3 +11,11 @@ export interface IInvitationRepository extends IBaseRepository<
     InvitationInsert,
     InvitationUpdate
 > {}
+
+export interface IInvitationService {
+    create(
+        dto: CreateInvitationDTO,
+        userId: string,
+        sessionId: string,
+    ): Promise<void>;
+}
