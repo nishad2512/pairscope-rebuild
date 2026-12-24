@@ -4,7 +4,9 @@ import { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 import {
     IInvitationRepository,
     IInvitationService,
+    IOutboxInvitePayload,
 } from "@/interfaces/invitation.interface";
+import { IOutboxRepository, Outbox } from "@/interfaces/outbox.interface";
 import { ISessionService } from "@/interfaces/session.interface";
 import {
     InvitationResponse,
@@ -29,6 +31,8 @@ export class InventoryService implements IInvitationService {
         @inject("IUserService") private readonly userServ: IUserService,
         @inject("IIdempotencyRepository")
         private readonly idemRepo: IIdempotencyRepository,
+        @inject("IOuboxRepository")
+        private readonly eventRepo: IOutboxRepository,
     ) {}
 
     async create(
@@ -110,6 +114,32 @@ export class InventoryService implements IInvitationService {
                 tx,
             );
 
+            let event: Outbox | null = null;
+            if (dto?.email) {
+                const eventType = "INVITATION_CREATED";
+                const payload: IOutboxInvitePayload = {
+                    invitationId: invitation.id,
+                    sessionId,
+                    invitedBy: userId,
+                    invitee: {
+                        email: dto?.email,
+                        userId: user?.id,
+                    },
+                    role: dto.role,
+                    expiresAt,
+                };
+
+                event = await this.eventRepo.create(
+                    {
+                        eventType,
+                        aggregateType: "SESSION_INVITATION",
+                        aggregateId: invitation.id,
+                        payload,
+                    },
+                    tx,
+                );
+            }
+
             await this.idemRepo.update(
                 keyRecord.id,
                 {
@@ -121,7 +151,7 @@ export class InventoryService implements IInvitationService {
 
             return {
                 statusCode: StatusCode.Created,
-                data: { invitation: toInvitationResponse(invitation) },
+                data: { invitation: toInvitationResponse(invitation), email: event?.status ?? null },
             };
         });
     }

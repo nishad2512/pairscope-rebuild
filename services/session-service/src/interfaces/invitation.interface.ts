@@ -7,6 +7,18 @@ export type Invitation = typeof invitations.$inferSelect;
 export type InvitationInsert = typeof invitations.$inferInsert;
 export type InvitationUpdate = Partial<typeof invitations.$inferInsert>;
 
+export interface IOutboxInvitePayload {
+    invitationId: string;
+    sessionId: string;
+    invitedBy: string;
+    invitee: {
+        userId?: string;
+        email?: string;
+    };
+    role: "INTERVIEWER" | "CANDIDATE" | "COLLABORATOR" | "OBSERVER";
+    expiresAt: Date;
+}
+
 export interface IInvitationRepository extends IBaseRepository<
     Invitation,
     InvitationInsert,
@@ -18,11 +30,11 @@ export interface IInvitationService {
         dto: CreateInvitationDTO,
         userId: string,
         sessionId: string,
-        key: string
+        key: string,
     ): Promise<{
-        statusCode: number,
+        statusCode: number;
         data: {
-            invitation: InvitationResponse
-        }
+            invitation: InvitationResponse;
+        };
     }>;
 }

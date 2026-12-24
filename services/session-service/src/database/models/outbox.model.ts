@@ -15,10 +15,15 @@ export const outboxStatusEnum = pgEnum("outbox_status", [
     "DEAD",
 ]);
 
+export const aggregateTypesEnum = pgEnum("aggregate_type", [
+    "SESSION",
+    "SESSION_INVITATION",
+]);
+
 export const outboxes = pgTable("outbox_events", {
     id: uuid().primaryKey().defaultRandom(),
     eventType: text("event_type").notNull(),
-    aggregateType: text("aggregate_type").notNull(),
+    aggregateType: aggregateTypesEnum().notNull(),
     aggregateId: uuid("aggregate_id").notNull(),
     payload: jsonb("payload").notNull(),
     status: outboxStatusEnum().default("PENDING").notNull(),
