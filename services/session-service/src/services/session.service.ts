@@ -186,7 +186,7 @@ export class SessionService implements ISessionService {
         userId: string,
     ): Promise<void> {
         const session = await this.getSession(id);
-        if (session.creatorId == userId) return;
+        if (session.creatorId === userId) return;
 
         const role = await this.participantRepo.findRole(id, userId);
         if (role !== "OWNER" && role !== "INTERVIEWER") {

@@ -1,7 +1,7 @@
 import * as grpc from "@grpc/grpc-js";
 import { type ServiceClientConstructor } from "@grpc/grpc-js";
 import * as protoLoader from "@grpc/proto-loader";
-import path from "path";
+import path from "node:path";
 import { existsSync } from "node:fs";
 
 const loaderOptions = {
@@ -28,7 +28,7 @@ function createGrpcClient(
     const ClientConstructor = packageAndService
         .split(".")
         .reduce((obj: any, key: string) => {
-            return obj && obj[key];
+            return obj?.[key];
         }, protoDescriptor as any) as ServiceClientConstructor;
 
     if (!ClientConstructor || typeof ClientConstructor !== "function") {

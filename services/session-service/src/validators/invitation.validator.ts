@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const createInvitationSchema = z.object({
+export const createInvitationSchema = z.object({
     email: z.email().optional(),
     role: z.enum(["INTERVIEWER", "CANDIDATE", "COLLABORATOR", "OBSERVER"])
 });

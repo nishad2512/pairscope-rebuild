@@ -1,0 +1,38 @@
+import {
+    IInvitationController,
+    IInvitationService,
+} from "@/interfaces/invitation.interface";
+import { errorResponse, successResponse } from "@/mappers/response.mapper";
+import { StatusCode } from "@/utils/StatusEnum";
+import { sessionParamsSchema } from "@/validators/session.validator";
+import { Request, Response } from "express";
+import { inject } from "tsyringe";
+
+export class InvitationController implements IInvitationController {
+    constructor(
+        @inject("IInvitationService") private readonly serv: IInvitationService,
+    ) {}
+
+    async create(req: Request, res: Response): Promise<void> {
+        const { sessionId } = sessionParamsSchema.parse(req.params);
+        const userId = req.user!.userId;
+        const key = req.headers["idempotency-key"] as string;
+
+        if (!key) {
+            res.status(StatusCode.BadRequest).json(
+                errorResponse("Idempotency key is not assigned to the request"),
+            );
+        } else {
+            const result = await this.serv.create(
+                req.body,
+                userId,
+                sessionId,
+                key,
+            );
+
+            res.status(result.statusCode).json(
+                successResponse("Invitaion created successfully", result.data),
+            );
+        }
+    }
+}

@@ -1,5 +1,5 @@
 import { withTransaction } from "@/database/transaction-manager";
-import { IUserService } from "@/interfaces/auth.interface";
+import { IAuthUser, IUserService } from "@/interfaces/auth.interface";
 import { IIdempotencyRepository } from "@/interfaces/idempotency.inteface";
 import {
     IInvitationRepository,
@@ -94,7 +94,7 @@ export class InventoryService implements IInvitationService {
                 tx,
             );
 
-            let user;
+            let user: IAuthUser | null = null;
             if (dto?.email) {
                 user = await this.userServ.getUserData(dto.email);
             }
