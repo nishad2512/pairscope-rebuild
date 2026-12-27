@@ -31,7 +31,7 @@ router
     .delete(controller.delete.bind(controller));
 
 router
-    .route("/:sesionId/invitations")
+    .route("/:sessionId/invitations")
     .post(
         validate(createInvitationSchema),
         inviteController.create.bind(inviteController),

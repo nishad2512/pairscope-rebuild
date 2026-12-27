@@ -16,13 +16,14 @@ import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
 import { CreateInvitationDTO } from "@/validators/invitation.validator";
 import { createHash, randomBytes } from "node:crypto";
-import { inject } from "tsyringe";
+import { inject, injectable } from "tsyringe";
 
 function hashToken(token: string) {
     return createHash("sha256").update(token).digest("hex");
 }
 
-export class InventoryService implements IInvitationService {
+@injectable()
+export class InvitationService implements IInvitationService {
     constructor(
         @inject("IInvitationRepository")
         private readonly repo: IInvitationRepository,
@@ -31,7 +32,7 @@ export class InventoryService implements IInvitationService {
         @inject("IUserService") private readonly userServ: IUserService,
         @inject("IIdempotencyRepository")
         private readonly idemRepo: IIdempotencyRepository,
-        @inject("IOuboxRepository")
+        @inject("IOutboxRepository")
         private readonly eventRepo: IOutboxRepository,
     ) {}
 
@@ -151,7 +152,10 @@ export class InventoryService implements IInvitationService {
 
             return {
                 statusCode: StatusCode.Created,
-                data: { invitation: toInvitationResponse(invitation), email: event?.status ?? null },
+                data: {
+                    invitation: toInvitationResponse(invitation),
+                    email: event?.status ?? null,
+                },
             };
         });
     }

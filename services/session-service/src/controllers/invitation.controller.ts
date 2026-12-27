@@ -6,8 +6,9 @@ import { errorResponse, successResponse } from "@/mappers/response.mapper";
 import { StatusCode } from "@/utils/StatusEnum";
 import { sessionParamsSchema } from "@/validators/session.validator";
 import { Request, Response } from "express";
-import { inject } from "tsyringe";
+import { inject, injectable } from "tsyringe";
 
+@injectable()
 export class InvitationController implements IInvitationController {
     constructor(
         @inject("IInvitationService") private readonly serv: IInvitationService,
