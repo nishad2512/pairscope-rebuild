@@ -7,14 +7,22 @@ import {
     IOutboxInvitePayload,
 } from "@/interfaces/invitation.interface";
 import { IOutboxRepository, Outbox } from "@/interfaces/outbox.interface";
+import { IParticipantRepository } from "@/interfaces/participant.interface";
 import { ISessionService } from "@/interfaces/session.interface";
 import {
     InvitationResponse,
     toInvitationResponse,
 } from "@/mappers/invitation.mapper";
+import {
+    ParticipantResponse,
+    toParticipantResponse,
+} from "@/mappers/participant.mapper";
 import AppError from "@/utils/AppError";
 import { StatusCode } from "@/utils/StatusEnum";
-import { CreateInvitationDTO } from "@/validators/invitation.validator";
+import {
+    CreateInvitationDTO,
+    JoinInvitationDTO,
+} from "@/validators/invitation.validator";
 import { createHash, randomBytes } from "node:crypto";
 import { inject, injectable } from "tsyringe";
 
@@ -34,6 +42,8 @@ export class InvitationService implements IInvitationService {
         private readonly idemRepo: IIdempotencyRepository,
         @inject("IOutboxRepository")
         private readonly eventRepo: IOutboxRepository,
+        @inject("IParticipantRepository")
+        private readonly partRepo: IParticipantRepository,
     ) {}
 
     async create(
@@ -155,6 +165,134 @@ export class InvitationService implements IInvitationService {
                 data: {
                     invitation: toInvitationResponse(invitation),
                     email: event?.status ?? null,
+                },
+            };
+        });
+    }
+
+    async join(
+        dto: JoinInvitationDTO,
+        token: string,
+        key: string,
+        userId?: string,
+    ): Promise<{
+        statusCode: number;
+        data: { invitation: string | null; participant: ParticipantResponse };
+    }> {
+        const operation = "JOIN_INVITATION";
+        const requestHash = this.sessionServ.hashRequestPayload(dto);
+        const hash = hashToken(token);
+        const actorId = userId ?? `guest:${hash}`;
+
+        return await withTransaction(async (tx) => {
+            const existing = await this.idemRepo.findByKey(
+                key,
+                actorId,
+                operation,
+            );
+
+            if (existing) {
+                if (existing.requestHash !== requestHash) {
+                    throw new AppError(
+                        StatusCode.BadRequest,
+                        "Idempotency key cannot be reused with a different request payload",
+                    );
+                }
+                if (
+                    existing.statusCode === null ||
+                    existing.responseBody === null
+                ) {
+                    throw new AppError(
+                        StatusCode.Conflict,
+                        "A request with this idempotency key is already in progress",
+                    );
+                }
+                const stored = existing.responseBody as {
+                    invitation: string | null;
+                    participant: ParticipantResponse;
+                };
+                return {
+                    statusCode: existing.statusCode,
+                    data: {
+                        invitation: stored.invitation,
+                        participant: toParticipantResponse(stored.participant),
+                    },
+                };
+            }
+            const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+            const keyRecord = await this.idemRepo.create(
+                {
+                    key,
+                    expiresAt,
+                    operation,
+                    requestHash,
+                    userId: actorId,
+                },
+                tx,
+            );
+
+            const tokenData = await this.repo.findByHash(hash);
+            if (!tokenData) {
+                throw new AppError(
+                    StatusCode.BadRequest,
+                    "Invalid invitation token",
+                );
+            }
+            if (tokenData.status !== "PENDING") {
+                throw new AppError(
+                    StatusCode.Conflict,
+                    "Invitation has already been used or revoked",
+                );
+            }
+            if (tokenData.expiresAt < new Date()) {
+                throw new AppError(
+                    StatusCode.BadRequest,
+                    "Invitation has expired",
+                );
+            }
+            if (tokenData.invitedUserId && tokenData.invitedUserId !== userId) {
+                throw new AppError(
+                    StatusCode.Forbidden,
+                    "This invitation belongs to another account",
+                );
+            }
+
+            const participant = await this.partRepo.create(
+                {
+                    displayName: dto.displayName,
+                    role: tokenData.role,
+                    sessionId: tokenData.sessionId,
+                    invitationId: tokenData.id,
+                    joinedAt: new Date(),
+                },
+                tx,
+            );
+            const invitation = await this.repo.update(
+                tokenData.id,
+                {
+                    status: "ACCEPTED",
+                    acceptedAt: new Date(),
+                },
+                tx,
+            );
+
+            await this.idemRepo.update(
+                keyRecord.id,
+                {
+                    statusCode: StatusCode.Created,
+                    responseBody: {
+                        invitation: invitation?.status ?? null,
+                        participant,
+                    },
+                },
+                tx,
+            );
+
+            return {
+                statusCode: StatusCode.Created,
+                data: {
+                    invitation: invitation?.status ?? null,
+                    participant: toParticipantResponse(participant),
                 },
             };
         });

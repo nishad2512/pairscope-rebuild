@@ -1,7 +1,11 @@
 import { invitations } from "@/database/models/invitation.model";
 import { IBaseRepository } from "@/interfaces/base.interface";
 import { InvitationResponse } from "@/mappers/invitation.mapper";
-import { CreateInvitationDTO } from "@/validators/invitation.validator";
+import { ParticipantResponse } from "@/mappers/participant.mapper";
+import {
+    CreateInvitationDTO,
+    JoinInvitationDTO,
+} from "@/validators/invitation.validator";
 import type { Request, Response } from "express";
 
 export type Invitation = typeof invitations.$inferSelect;
@@ -24,7 +28,9 @@ export interface IInvitationRepository extends IBaseRepository<
     Invitation,
     InvitationInsert,
     InvitationUpdate
-> {}
+> {
+    findByHash(hash: string): Promise<Invitation | null>;
+}
 
 export interface IInvitationService {
     create(
@@ -38,8 +44,18 @@ export interface IInvitationService {
             invitation: InvitationResponse;
         };
     }>;
+    join(
+        dto: JoinInvitationDTO,
+        token: string,
+        key: string,
+        userId?: string,
+    ): Promise<{
+        statusCode: number;
+        data: { invitation: string | null; participant: ParticipantResponse };
+    }>;
 }
 
 export interface IInvitationController {
     create(req: Request, res: Response): Promise<void>;
+    join(req: Request, res: Response): Promise<void>;
 }

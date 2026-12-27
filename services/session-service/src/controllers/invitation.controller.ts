@@ -36,4 +36,27 @@ export class InvitationController implements IInvitationController {
             );
         }
     }
+
+    async join(req: Request, res: Response): Promise<void> {
+        const { token } = req.params;
+        const userId = req.user!.userId ?? null;
+        const key = req.headers["idempotency-key"] as string;
+
+        if (!key) {
+            res.status(StatusCode.BadRequest).json(
+                errorResponse("Idempotency key is not assigned to the request"),
+            );
+        } else {
+            const result = await this.serv.join(
+                req.body,
+                token as string,
+                key,
+				userId
+            );
+
+            res.status(result.statusCode).json(
+                successResponse("Invitaion created successfully", result.data),
+            );
+        }
+    }
 }
