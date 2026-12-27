@@ -9,10 +9,8 @@ import {
 import { IOutboxRepository, Outbox } from "@/interfaces/outbox.interface";
 import { IParticipantRepository } from "@/interfaces/participant.interface";
 import { ISessionService } from "@/interfaces/session.interface";
-import {
-    InvitationResponse,
-    toInvitationResponse,
-} from "@/mappers/invitation.mapper";
+import { toInvitationResponse } from "@/mappers/invitation.mapper";
+import type { CreatedInvitationResponse } from "@/mappers/invitation.mapper";
 import {
     ParticipantResponse,
     toParticipantResponse,
@@ -53,7 +51,7 @@ export class InvitationService implements IInvitationService {
         key: string,
     ): Promise<{
         statusCode: number;
-        data: { invitation: InvitationResponse };
+        data: { invitation: CreatedInvitationResponse };
     }> {
         await this.sessionServ.requireInterviewer(sessionId, userId);
         const operation = "CREATE_INVITATION";
@@ -82,15 +80,10 @@ export class InvitationService implements IInvitationService {
                         "A request with this idempotency key is already in progress",
                     );
                 }
-                const stored = existing.responseBody as {
-                    invitation: InvitationResponse;
-                };
-                return {
-                    statusCode: existing.statusCode,
-                    data: {
-                        invitation: toInvitationResponse(stored.invitation),
-                    },
-                };
+                throw new AppError(
+                    StatusCode.Conflict,
+                    "Invitation was already created; its token is only returned in the initial response",
+                );
             }
             const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
@@ -151,11 +144,12 @@ export class InvitationService implements IInvitationService {
                 );
             }
 
+            const invitationResponse = toInvitationResponse(invitation);
             await this.idemRepo.update(
                 keyRecord.id,
                 {
                     statusCode: StatusCode.Created,
-                    responseBody: { invitation },
+                    responseBody: { invitation: invitationResponse },
                 },
                 tx,
             );
@@ -163,7 +157,10 @@ export class InvitationService implements IInvitationService {
             return {
                 statusCode: StatusCode.Created,
                 data: {
-                    invitation: toInvitationResponse(invitation),
+                    invitation: {
+                        ...invitationResponse,
+                        token,
+                    },
                     email: event?.status ?? null,
                 },
             };
@@ -263,6 +260,7 @@ export class InvitationService implements IInvitationService {
                     role: tokenData.role,
                     sessionId: tokenData.sessionId,
                     invitationId: tokenData.id,
+					userId: userId ?? null,
                     joinedAt: new Date(),
                 },
                 tx,

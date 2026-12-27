@@ -7,6 +7,7 @@ import {
     UpdateSessionDTO,
 } from "@/validators/session.validator";
 import { Request, Response } from "express";
+import { InvitationResponse } from "@/mappers/invitation.mapper";
 
 export type Session = typeof sessions.$inferSelect;
 export type SessionInsert = typeof sessions.$inferInsert;
@@ -40,7 +41,14 @@ export interface ISessionService {
         userId: string,
         dto: UpdateSessionDTO,
     ): Promise<SessionResponse>;
-    findById(id: string, userId: string): Promise<SessionResponse>;
+    findById(
+        id: string,
+        userId: string,
+    ): Promise<{
+        session: SessionResponse;
+        participants: ParticipantResponse[];
+        invitations: InvitationResponse[];
+    }>;
     delete(id: string, userId: string): Promise<boolean>;
     findByUser(userId: string): Promise<SessionResponse[]>;
     requireInterviewer(sessionId: string, userId: string): Promise<void>;

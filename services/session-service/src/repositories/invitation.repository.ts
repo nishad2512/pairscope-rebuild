@@ -30,4 +30,11 @@ export class InvitationRepository
 
         return row ?? null;
     }
+
+    async findBySession(sessionId: string): Promise<Invitation[]> {
+        return await db
+            .select()
+            .from(invitations)
+            .where(eq(invitations.sessionId, sessionId));
+    }
 }

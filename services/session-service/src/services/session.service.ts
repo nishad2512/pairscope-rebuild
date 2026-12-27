@@ -21,6 +21,11 @@ import {
     UpdateSessionDTO,
 } from "@/validators/session.validator";
 import { createHash } from "node:crypto";
+import {
+    InvitationResponse,
+    toInvitationResponse,
+} from "@/mappers/invitation.mapper";
+import { IInvitationRepository } from "@/interfaces/invitation.interface";
 
 @injectable()
 export class SessionService implements ISessionService {
@@ -31,6 +36,7 @@ export class SessionService implements ISessionService {
         private readonly idempotencyRepo: IIdempotencyRepository,
         @inject("IParticipantRepository")
         private readonly participantRepo: IParticipantRepository,
+        @inject("IInvitationRepository") private readonly inviteRepo: IInvitationRepository
     ) {}
 
     public hashRequestPayload(payload: unknown): string {
@@ -181,10 +187,7 @@ export class SessionService implements ISessionService {
         }
     }
 
-    public async requireInterviewer(
-        id: string,
-        userId: string,
-    ): Promise<void> {
+    public async requireInterviewer(id: string, userId: string): Promise<void> {
         const session = await this.getSession(id);
         if (session.creatorId === userId) return;
 
@@ -197,7 +200,14 @@ export class SessionService implements ISessionService {
         }
     }
 
-    async findById(id: string, userId: string): Promise<SessionResponse> {
+    async findById(
+        id: string,
+        userId: string,
+    ): Promise<{
+        session: SessionResponse;
+        participants: ParticipantResponse[];
+        invitations: InvitationResponse[];
+    }> {
         const session = await this.getSession(id);
         if (
             session.creatorId !== userId &&
@@ -208,7 +218,13 @@ export class SessionService implements ISessionService {
                 "You do not have access to this session",
             );
         }
-        return toSessionResponse(session);
+        const participants = await this.participantRepo.findBySession(id);
+        const invitations = await this.inviteRepo.findBySession(id);
+        return {
+            session: toSessionResponse(session),
+            participants: participants.map(toParticipantResponse),
+            invitations: invitations.map(toInvitationResponse),
+        };
     }
 
     async findByUser(userId: string): Promise<SessionResponse[]> {

@@ -1,10 +1,14 @@
-import { Invitation } from "@/interfaces/invitation.interface";
+import type { Invitation } from "@/interfaces/invitation.interface";
 
 type JsonDate<T> = T extends Date ? string : T;
 
 export type InvitationResponse = {
-    [Key in keyof Invitation]: JsonDate<Invitation[Key]>;
+    [Key in Exclude<keyof Invitation, "tokenHash">]: JsonDate<
+        Invitation[Key]
+    >;
 };
+
+export type CreatedInvitationResponse = InvitationResponse & { token: string };
 
 export function toInvitationResponse(
     invitation: Invitation | InvitationResponse,
@@ -21,6 +25,5 @@ export function toInvitationResponse(
         sessionId: invitation.sessionId,
         invitedUserId: invitation.invitedUserId,
         status: invitation.status,
-        tokenHash: invitation.tokenHash,
     };
 }

@@ -1,10 +1,13 @@
-import { getUser } from "@/middlewares/auth.middleware";
+import { getUser, optionalUser } from "@/middlewares/auth.middleware";
 import validate from "@/middlewares/validation";
 import {
     createSessionSchema,
     updateSessionSchema,
 } from "@/validators/session.validator";
-import { createInvitationSchema } from "@/validators/invitation.validator";
+import {
+    createInvitationSchema,
+    joinInvitationSchema,
+} from "@/validators/invitation.validator";
 import "@/utils/container";
 import type { ISessionController } from "@/interfaces/session.interface";
 import { Router } from "express";
@@ -16,6 +19,14 @@ const controller = container.resolve<ISessionController>("ISessionController");
 const inviteController = container.resolve<IInvitationController>(
     "IInvitationController",
 );
+
+router
+    .route("/join/:token")
+    .post(
+        optionalUser,
+        validate(joinInvitationSchema),
+        inviteController.join.bind(inviteController),
+    );
 
 router.use(getUser);
 

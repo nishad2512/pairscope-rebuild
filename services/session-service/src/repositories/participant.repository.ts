@@ -4,6 +4,7 @@ import { participants } from "@/database/models";
 import { BaseRepository } from "./base.repository";
 import {
     IParticipantRepository,
+    Participant,
     ParticipantInsert,
     ParticipantUpdate,
 } from "@/interfaces/participant.interface";
@@ -46,5 +47,12 @@ export class ParticipantRepository
             .limit(1);
 
         return row?.role ?? null;
+    }
+
+    async findBySession(sessionId: string): Promise<Participant[]> {
+        return await db
+            .select()
+            .from(participants)
+            .where(eq(participants.sessionId, sessionId));
     }
 }

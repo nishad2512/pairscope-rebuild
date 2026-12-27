@@ -1,6 +1,6 @@
 import { invitations } from "@/database/models/invitation.model";
 import { IBaseRepository } from "@/interfaces/base.interface";
-import { InvitationResponse } from "@/mappers/invitation.mapper";
+import type { CreatedInvitationResponse } from "@/mappers/invitation.mapper";
 import { ParticipantResponse } from "@/mappers/participant.mapper";
 import {
     CreateInvitationDTO,
@@ -30,6 +30,7 @@ export interface IInvitationRepository extends IBaseRepository<
     InvitationUpdate
 > {
     findByHash(hash: string): Promise<Invitation | null>;
+    findBySession(sessionId: string): Promise<Invitation[]>;
 }
 
 export interface IInvitationService {
@@ -41,7 +42,7 @@ export interface IInvitationService {
     ): Promise<{
         statusCode: number;
         data: {
-            invitation: InvitationResponse;
+            invitation: CreatedInvitationResponse;
         };
     }>;
     join(
