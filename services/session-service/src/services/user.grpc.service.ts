@@ -9,7 +9,7 @@ import { injectable } from "tsyringe";
 const userClient = createGrpcClient(
     "proto/user.proto",
     "user.UserService",
-    process.env.GRPC_USER_URL ?? "localhost:50051",
+    process.env.GRPC_USER_URL ?? "user-service:50051",
 ) as any;
 
 @injectable()
@@ -23,6 +23,7 @@ export class UserService implements IUserService {
                     if (error?.code === grpc.status.NOT_FOUND) {
                         resolve(null);
                     } else if (error) {
+                        console.error(error);
                         reject(
                             new AppError(
                                 StatusCode.ServiceUnavailable,

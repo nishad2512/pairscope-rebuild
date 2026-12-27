@@ -15,6 +15,13 @@
       "when": 1797405298898,
       "tag": "0001_cascade_session_participants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798386552052,
+      "tag": "0002_tearful_angel",
+      "breakpoints": true
     }
   ]
 }

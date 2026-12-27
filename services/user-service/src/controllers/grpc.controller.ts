@@ -7,6 +7,8 @@ import {
 	UserProfile,
 } from "@/interfaces/user.interface";
 import { grpcError } from "@/middlewares/grpc-error";
+import AppError from "@/utils/AppError";
+import { StatusCode } from "@/utils/StatusEnum";
 import {
 	guestTokenSchema,
 	userLookupSchema,
@@ -28,6 +30,9 @@ export class GrpcController {
 		try {
 			const { email } = userLookupSchema.parse(call.request);
 			const user = await this.users.getUser(email);
+			if (!user) {
+				throw new AppError(StatusCode.NotFound, "User not found");
+			}
 			callback(null, user);
 		} catch (error) {
 			callback(grpcError(error));

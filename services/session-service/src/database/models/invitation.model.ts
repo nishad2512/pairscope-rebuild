@@ -18,7 +18,7 @@ export const invitations = pgTable("session_invitations", {
     role: roleEnum().notNull(),
     status: statusEnum().default("PENDING").notNull(),
     expiresAt: timestamp("expires_at").notNull(),
-    acceptedAt: timestamp("acceted_at"),
+    acceptedAt: timestamp("accepted_at"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at")
         .$onUpdate(() => new Date())
