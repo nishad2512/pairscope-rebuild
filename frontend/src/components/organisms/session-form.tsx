@@ -1,11 +1,5 @@
 import { useRef, useState, type FormEvent } from "react";
-import {
-    CalendarClock,
-    Clock,
-    Code2,
-    MessageSquareCode,
-    Users,
-} from "lucide-react";
+import { CalendarClock, Code2, MessageSquareCode, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { errorMessage } from "../../lib/api";
 import { displayDate, formatLabel } from "../../lib/format";
@@ -41,12 +35,12 @@ const sessionTypeOptions: Array<{
     {
         value: "COLLABORATION",
         title: "Collaboration",
-        description: "Pair program or debug together in real time.",
+        description: "Pair program or debug together.",
     },
     {
         value: "INTERVIEW",
         title: "Interview",
-        description: "Run a structured technical interview with roles.",
+        description: "Structured technical interview.",
     },
 ];
 
@@ -90,6 +84,8 @@ export function SessionForm({
         : draft.scheduledAt
           ? "SCHEDULED"
           : "LIVE";
+    const titleLength = draft.title.trim().length;
+    const descriptionLength = draft.description.trim().length;
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -155,15 +151,10 @@ export function SessionForm({
                 onSubmit={submit}
             >
                 <div className="form-section">
-                    <div className="form-section-header">
-                        <h2>Session details</h2>
-                        <p>Give participants clear context before they join.</p>
-                    </div>
-
                     <div className="field-with-counter">
                         <FormField
                             name="title"
-                            label="Session title"
+                            label="Title"
                             value={draft.title}
                             onChange={(event) =>
                                 setDraft((prev) => ({
@@ -175,12 +166,14 @@ export function SessionForm({
                             placeholder="Review the API authentication flow"
                             maxLength={100}
                         />
-                        <span className="char-counter" aria-hidden="true">
-                            {draft.title.trim().length}/100
-                        </span>
+                        {titleLength >= 75 && (
+                            <span className="char-counter" aria-live="polite">
+                                {titleLength}/100
+                            </span>
+                        )}
                     </div>
 
-                    <fieldset className="field type-fieldset">
+                    <fieldset className="type-fieldset">
                         <legend>Session type</legend>
                         <div className="type-choice-grid">
                             {sessionTypeOptions.map((option) => {
@@ -207,7 +200,7 @@ export function SessionForm({
                                                     sessionType: option.value,
                                                 }))
                                             }
-                                            className="sr-only"
+                                            className="type-choice-input"
                                         />
                                         <span
                                             className="type-choice-icon"
@@ -274,7 +267,7 @@ export function SessionForm({
                             Description (optional)
                             <textarea
                                 name="description"
-                                rows={4}
+                                rows={3}
                                 value={draft.description}
                                 maxLength={1000}
                                 onChange={(event) =>
@@ -283,7 +276,7 @@ export function SessionForm({
                                         description: event.target.value,
                                     }))
                                 }
-                                placeholder="Outline the problem, agenda, or expectations for this session."
+                                placeholder="Problem statement, agenda, or notes for participants."
                                 aria-invalid={!!errors.description}
                                 aria-describedby={
                                     errors.description
@@ -292,9 +285,11 @@ export function SessionForm({
                                 }
                             />
                         </label>
-                        <span className="char-counter" aria-hidden="true">
-                            {draft.description.trim().length}/1000
-                        </span>
+                        {descriptionLength >= 800 && (
+                            <span className="char-counter" aria-live="polite">
+                                {descriptionLength}/1000
+                            </span>
+                        )}
                         {errors.description && (
                             <span id="description-error" className="field-error">
                                 {errors.description}
@@ -306,52 +301,37 @@ export function SessionForm({
                 <div className="form-section form-section-bordered">
                     <div className="form-section-header">
                         <h2>Schedule</h2>
-                        <p>
-                            Optional timing controls. Leave start time blank to
-                            open the session immediately.
-                        </p>
+                        <p>Leave start time blank to launch live right away.</p>
                     </div>
                     <div className="form-grid">
-                        <div className="field-with-hint">
-                            <FormField
-                                name="scheduledAt"
-                                label="Scheduled start (optional)"
-                                type="datetime-local"
-                                value={draft.scheduledAt}
-                                onChange={(event) =>
-                                    setDraft((prev) => ({
-                                        ...prev,
-                                        scheduledAt: event.target.value,
-                                    }))
-                                }
-                                error={errors.scheduledAt}
-                                aria-required={false}
-                            />
-                            <span className="field-hint">
-                                {draft.scheduledAt
-                                    ? "Starts as Scheduled until opened."
-                                    : "Starts Live as soon as you create it."}
-                            </span>
-                        </div>
-                        <div className="field-with-hint">
-                            <FormField
-                                name="expiresAt"
-                                label="Expiration (optional)"
-                                type="datetime-local"
-                                value={draft.expiresAt}
-                                onChange={(event) =>
-                                    setDraft((prev) => ({
-                                        ...prev,
-                                        expiresAt: event.target.value,
-                                    }))
-                                }
-                                error={errors.expiresAt}
-                                aria-required={false}
-                            />
-                            <span className="field-hint">
-                                Must be later than the start time.
-                            </span>
-                        </div>
+                        <FormField
+                            name="scheduledAt"
+                            label="Start time (optional)"
+                            type="datetime-local"
+                            value={draft.scheduledAt}
+                            onChange={(event) =>
+                                setDraft((prev) => ({
+                                    ...prev,
+                                    scheduledAt: event.target.value,
+                                }))
+                            }
+                            error={errors.scheduledAt}
+                            aria-required={false}
+                        />
+                        <FormField
+                            name="expiresAt"
+                            label="Expiration (optional)"
+                            type="datetime-local"
+                            value={draft.expiresAt}
+                            onChange={(event) =>
+                                setDraft((prev) => ({
+                                    ...prev,
+                                    expiresAt: event.target.value,
+                                }))
+                            }
+                            error={errors.expiresAt}
+                            aria-required={false}
+                        />
                     </div>
                 </div>
 
@@ -371,8 +351,8 @@ export function SessionForm({
                     <Button type="submit" pending={busy}>
                         {busy
                             ? session
-                                ? "Saving changes…"
-                                : "Creating session…"
+                                ? "Saving…"
+                                : "Creating…"
                             : session
                               ? "Save changes"
                               : "Create session"}
@@ -383,7 +363,7 @@ export function SessionForm({
             <aside className="session-editor-aside" aria-label="Session preview">
                 <div className="preview-panel">
                     <div className="preview-panel-header">
-                        <h2>Card preview</h2>
+                        <h2>Preview</h2>
                         <span className="session-meta-chip">
                             {workspaceName ?? "Personal workspace"}
                         </span>
@@ -407,10 +387,11 @@ export function SessionForm({
                             <h2>
                                 {draft.title.trim() || "Untitled session"}
                             </h2>
-                            <p className="session-card-description">
-                                {draft.description.trim() ||
-                                    "Your session description will appear here."}
-                            </p>
+                            {draft.description.trim() && (
+                                <p className="session-card-description">
+                                    {draft.description.trim()}
+                                </p>
+                            )}
                             <p className="session-card-meta">
                                 <span>
                                     {draft.language.trim() || "Language"}
@@ -435,7 +416,7 @@ export function SessionForm({
                         </div>
                     </div>
 
-                    {session ? (
+                    {session && (
                         <dl className="aside-meta-list">
                             <div>
                                 <dt>Created</dt>
@@ -445,32 +426,7 @@ export function SessionForm({
                                 <dt>Last updated</dt>
                                 <dd>{displayDate(session.updatedAt)}</dd>
                             </div>
-                            <div>
-                                <dt>Expiration</dt>
-                                <dd>
-                                    {draft.expiresAt
-                                        ? displayDate(
-                                              new Date(
-                                                  draft.expiresAt,
-                                              ).toISOString(),
-                                          )
-                                        : "None"}
-                                </dd>
-                            </div>
                         </dl>
-                    ) : (
-                        <ul className="aside-notes">
-                            <li>
-                                <Clock size={15} aria-hidden="true" />
-                                Leave the start time empty to launch the session
-                                live right away.
-                            </li>
-                            <li>
-                                <Users size={15} aria-hidden="true" />
-                                You join automatically as the owner and can
-                                invite participants by email or link.
-                            </li>
-                        </ul>
                     )}
                 </div>
             </aside>
