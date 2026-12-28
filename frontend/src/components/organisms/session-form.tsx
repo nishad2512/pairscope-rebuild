@@ -1,8 +1,7 @@
 import { useRef, useState, type FormEvent } from "react";
-import { CalendarClock, Code2, MessageSquareCode, Users } from "lucide-react";
+import { MessageSquareCode, Users } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { errorMessage } from "../../lib/api";
-import { displayDate, formatLabel } from "../../lib/format";
 import {
     sessionsApi,
     type PairSession,
@@ -13,9 +12,7 @@ import {
     type SessionInput,
 } from "../../validators/session.validator";
 import { FormField } from "../molecules/form-field";
-import { sessionStatusTone } from "../molecules/session-card";
 import { Button } from "../ui/button";
-import { StatusBadge } from "../ui/status-badge";
 
 const popularLanguages = [
     "TypeScript",
@@ -56,11 +53,9 @@ function localTime(value?: string | null) {
 export function SessionForm({
     session,
     orgId = null,
-    workspaceName,
 }: {
     session?: PairSession;
     orgId?: string | null;
-    workspaceName?: string;
 }) {
     const navigate = useNavigate();
     const request = useRef<{ payload: string; key: string } | null>(null);
@@ -79,11 +74,6 @@ export function SessionForm({
 
     const [draft, setDraft] = useState(initial);
 
-    const previewStatus = session
-        ? session.status
-        : draft.scheduledAt
-          ? "SCHEDULED"
-          : "LIVE";
     const titleLength = draft.title.trim().length;
     const descriptionLength = draft.description.trim().length;
 
@@ -144,292 +134,214 @@ export function SessionForm({
     }
 
     return (
-        <div className="session-editor-layout">
-            <form
-                className="session-editor-card"
-                noValidate
-                onSubmit={submit}
-            >
-                <div className="form-section">
-                    <div className="field-with-counter">
-                        <FormField
-                            name="title"
-                            label="Title"
-                            value={draft.title}
-                            onChange={(event) =>
-                                setDraft((prev) => ({
-                                    ...prev,
-                                    title: event.target.value,
-                                }))
-                            }
-                            error={errors.title}
-                            placeholder="Review the API authentication flow"
-                            maxLength={100}
-                        />
-                        {titleLength >= 75 && (
-                            <span className="char-counter" aria-live="polite">
-                                {titleLength}/100
-                            </span>
-                        )}
-                    </div>
-
-                    <fieldset className="type-fieldset">
-                        <legend>Session type</legend>
-                        <div className="type-choice-grid">
-                            {sessionTypeOptions.map((option) => {
-                                const selected =
-                                    draft.sessionType === option.value;
-                                const Icon =
-                                    option.value === "INTERVIEW"
-                                        ? MessageSquareCode
-                                        : Users;
-                                return (
-                                    <label
-                                        key={option.value}
-                                        className="type-choice"
-                                        data-selected={selected}
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="sessionType"
-                                            value={option.value}
-                                            checked={selected}
-                                            onChange={() =>
-                                                setDraft((prev) => ({
-                                                    ...prev,
-                                                    sessionType: option.value,
-                                                }))
-                                            }
-                                            className="type-choice-input"
-                                        />
-                                        <span
-                                            className="type-choice-icon"
-                                            aria-hidden="true"
-                                        >
-                                            <Icon size={17} />
-                                        </span>
-                                        <span className="type-choice-copy">
-                                            <strong>{option.title}</strong>
-                                            <small>{option.description}</small>
-                                        </span>
-                                    </label>
-                                );
-                            })}
-                        </div>
-                    </fieldset>
-
-                    <div className="language-field-group">
-                        <FormField
-                            name="language"
-                            label="Language"
-                            value={draft.language}
-                            onChange={(event) =>
-                                setDraft((prev) => ({
-                                    ...prev,
-                                    language: event.target.value,
-                                }))
-                            }
-                            error={errors.language}
-                            placeholder="TypeScript"
-                            maxLength={50}
-                        />
-                        <div
-                            className="language-chips"
-                            role="group"
-                            aria-label="Popular languages"
-                        >
-                            {popularLanguages.map((language) => {
-                                const active =
-                                    draft.language.trim().toLowerCase() ===
-                                    language.toLowerCase();
-                                return (
-                                    <button
-                                        key={language}
-                                        type="button"
-                                        className="lang-chip"
-                                        aria-pressed={active}
-                                        onClick={() =>
-                                            setDraft((prev) => ({
-                                                ...prev,
-                                                language,
-                                            }))
-                                        }
-                                    >
-                                        {language}
-                                    </button>
-                                );
-                            })}
-                        </div>
-                    </div>
-
-                    <div className="field-with-counter">
-                        <label className="field">
-                            Description (optional)
-                            <textarea
-                                name="description"
-                                rows={3}
-                                value={draft.description}
-                                maxLength={1000}
-                                onChange={(event) =>
-                                    setDraft((prev) => ({
-                                        ...prev,
-                                        description: event.target.value,
-                                    }))
-                                }
-                                placeholder="Problem statement, agenda, or notes for participants."
-                                aria-invalid={!!errors.description}
-                                aria-describedby={
-                                    errors.description
-                                        ? "description-error"
-                                        : undefined
-                                }
-                            />
-                        </label>
-                        {descriptionLength >= 800 && (
-                            <span className="char-counter" aria-live="polite">
-                                {descriptionLength}/1000
-                            </span>
-                        )}
-                        {errors.description && (
-                            <span id="description-error" className="field-error">
-                                {errors.description}
-                            </span>
-                        )}
-                    </div>
-                </div>
-
-                <div className="form-section form-section-bordered">
-                    <div className="form-section-header">
-                        <h2>Schedule</h2>
-                        <p>Leave start time blank to launch live right away.</p>
-                    </div>
-                    <div className="form-grid">
-                        <FormField
-                            name="scheduledAt"
-                            label="Start time (optional)"
-                            type="datetime-local"
-                            value={draft.scheduledAt}
-                            onChange={(event) =>
-                                setDraft((prev) => ({
-                                    ...prev,
-                                    scheduledAt: event.target.value,
-                                }))
-                            }
-                            error={errors.scheduledAt}
-                            aria-required={false}
-                        />
-                        <FormField
-                            name="expiresAt"
-                            label="Expiration (optional)"
-                            type="datetime-local"
-                            value={draft.expiresAt}
-                            onChange={(event) =>
-                                setDraft((prev) => ({
-                                    ...prev,
-                                    expiresAt: event.target.value,
-                                }))
-                            }
-                            error={errors.expiresAt}
-                            aria-required={false}
-                        />
-                    </div>
-                </div>
-
-                {error && (
-                    <p className="error" role="alert">
-                        {error}
-                    </p>
-                )}
-
-                <div className="form-footer-bar">
-                    <Link
-                        className="action secondary"
-                        to={session ? `/sessions/${session.id}` : "/sessions"}
-                    >
-                        Cancel
-                    </Link>
-                    <Button type="submit" pending={busy}>
-                        {busy
-                            ? session
-                                ? "Saving…"
-                                : "Creating…"
-                            : session
-                              ? "Save changes"
-                              : "Create session"}
-                    </Button>
-                </div>
-            </form>
-
-            <aside className="session-editor-aside" aria-label="Session preview">
-                <div className="preview-panel">
-                    <div className="preview-panel-header">
-                        <h2>Preview</h2>
-                        <span className="session-meta-chip">
-                            {workspaceName ?? "Personal workspace"}
+        <form className="session-editor-card" noValidate onSubmit={submit}>
+            <div className="form-section">
+                <div className="field-with-counter">
+                    <FormField
+                        name="title"
+                        label="Title"
+                        value={draft.title}
+                        onChange={(event) =>
+                            setDraft((prev) => ({
+                                ...prev,
+                                title: event.target.value,
+                            }))
+                        }
+                        error={errors.title}
+                        placeholder="Review the API authentication flow"
+                        maxLength={100}
+                    />
+                    {titleLength >= 75 && (
+                        <span className="char-counter" aria-live="polite">
+                            {titleLength}/100
                         </span>
-                    </div>
-
-                    <div className="resource-card session-card preview-card">
-                        <div className="resource-card-top">
-                            <span
-                                className="session-card-icon"
-                                aria-hidden="true"
-                            >
-                                <Code2 size={18} />
-                            </span>
-                            <StatusBadge
-                                tone={sessionStatusTone(previewStatus)}
-                            >
-                                {formatLabel(previewStatus)}
-                            </StatusBadge>
-                        </div>
-                        <div className="session-card-body">
-                            <h2>
-                                {draft.title.trim() || "Untitled session"}
-                            </h2>
-                            {draft.description.trim() && (
-                                <p className="session-card-description">
-                                    {draft.description.trim()}
-                                </p>
-                            )}
-                            <p className="session-card-meta">
-                                <span>
-                                    {draft.language.trim() || "Language"}
-                                </span>
-                                <span aria-hidden="true">·</span>
-                                <span>{formatLabel(draft.sessionType)}</span>
-                            </p>
-                        </div>
-                        <div className="resource-card-top session-card-footer">
-                            <span className="session-card-date">
-                                <CalendarClock size={14} aria-hidden="true" />
-                                {draft.scheduledAt
-                                    ? displayDate(
-                                          new Date(
-                                              draft.scheduledAt,
-                                          ).toISOString(),
-                                      )
-                                    : session
-                                      ? displayDate(session.createdAt)
-                                      : "Starts immediately"}
-                            </span>
-                        </div>
-                    </div>
-
-                    {session && (
-                        <dl className="aside-meta-list">
-                            <div>
-                                <dt>Created</dt>
-                                <dd>{displayDate(session.createdAt)}</dd>
-                            </div>
-                            <div>
-                                <dt>Last updated</dt>
-                                <dd>{displayDate(session.updatedAt)}</dd>
-                            </div>
-                        </dl>
                     )}
                 </div>
-            </aside>
-        </div>
+
+                <fieldset className="type-fieldset">
+                    <legend>Session type</legend>
+                    <div className="type-choice-grid">
+                        {sessionTypeOptions.map((option) => {
+                            const selected = draft.sessionType === option.value;
+                            const Icon =
+                                option.value === "INTERVIEW"
+                                    ? MessageSquareCode
+                                    : Users;
+                            return (
+                                <label
+                                    key={option.value}
+                                    className="type-choice"
+                                    data-selected={selected}
+                                >
+                                    <input
+                                        type="radio"
+                                        name="sessionType"
+                                        value={option.value}
+                                        checked={selected}
+                                        onChange={() =>
+                                            setDraft((prev) => ({
+                                                ...prev,
+                                                sessionType: option.value,
+                                            }))
+                                        }
+                                        className="type-choice-input"
+                                    />
+                                    <span
+                                        className="type-choice-icon"
+                                        aria-hidden="true"
+                                    >
+                                        <Icon size={17} />
+                                    </span>
+                                    <span className="type-choice-copy">
+                                        <strong>{option.title}</strong>
+                                        <small>{option.description}</small>
+                                    </span>
+                                </label>
+                            );
+                        })}
+                    </div>
+                </fieldset>
+
+                <div className="language-field-group">
+                    <FormField
+                        name="language"
+                        label="Language"
+                        value={draft.language}
+                        onChange={(event) =>
+                            setDraft((prev) => ({
+                                ...prev,
+                                language: event.target.value,
+                            }))
+                        }
+                        error={errors.language}
+                        placeholder="TypeScript"
+                        maxLength={50}
+                    />
+                    <div
+                        className="language-chips"
+                        role="group"
+                        aria-label="Popular languages"
+                    >
+                        {popularLanguages.map((language) => {
+                            const active =
+                                draft.language.trim().toLowerCase() ===
+                                language.toLowerCase();
+                            return (
+                                <button
+                                    key={language}
+                                    type="button"
+                                    className="lang-chip"
+                                    aria-pressed={active}
+                                    onClick={() =>
+                                        setDraft((prev) => ({
+                                            ...prev,
+                                            language,
+                                        }))
+                                    }
+                                >
+                                    {language}
+                                </button>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                <div className="field-with-counter">
+                    <label className="field">
+                        Description (optional)
+                        <textarea
+                            name="description"
+                            rows={3}
+                            value={draft.description}
+                            maxLength={1000}
+                            onChange={(event) =>
+                                setDraft((prev) => ({
+                                    ...prev,
+                                    description: event.target.value,
+                                }))
+                            }
+                            placeholder="Problem statement, agenda, or notes for participants."
+                            aria-invalid={!!errors.description}
+                            aria-describedby={
+                                errors.description
+                                    ? "description-error"
+                                    : undefined
+                            }
+                        />
+                    </label>
+                    {descriptionLength >= 800 && (
+                        <span className="char-counter" aria-live="polite">
+                            {descriptionLength}/1000
+                        </span>
+                    )}
+                    {errors.description && (
+                        <span id="description-error" className="field-error">
+                            {errors.description}
+                        </span>
+                    )}
+                </div>
+            </div>
+
+            <div className="form-section form-section-bordered">
+                <div className="form-section-header">
+                    <h2>Schedule</h2>
+                    <p>Leave start time blank to launch live right away.</p>
+                </div>
+                <div className="form-grid">
+                    <FormField
+                        name="scheduledAt"
+                        label="Start time (optional)"
+                        type="datetime-local"
+                        value={draft.scheduledAt}
+                        onChange={(event) =>
+                            setDraft((prev) => ({
+                                ...prev,
+                                scheduledAt: event.target.value,
+                            }))
+                        }
+                        error={errors.scheduledAt}
+                        aria-required={false}
+                    />
+                    <FormField
+                        name="expiresAt"
+                        label="Expiration (optional)"
+                        type="datetime-local"
+                        value={draft.expiresAt}
+                        onChange={(event) =>
+                            setDraft((prev) => ({
+                                ...prev,
+                                expiresAt: event.target.value,
+                            }))
+                        }
+                        error={errors.expiresAt}
+                        aria-required={false}
+                    />
+                </div>
+            </div>
+
+            {error && (
+                <p className="error" role="alert">
+                    {error}
+                </p>
+            )}
+
+            <div className="form-footer-bar">
+                <Link
+                    className="action secondary"
+                    to={session ? `/sessions/${session.id}` : "/sessions"}
+                >
+                    Cancel
+                </Link>
+                <Button type="submit" pending={busy}>
+                    {busy
+                        ? session
+                            ? "Saving…"
+                            : "Creating…"
+                        : session
+                          ? "Save changes"
+                          : "Create session"}
+                </Button>
+            </div>
+        </form>
     );
 }

@@ -335,10 +335,7 @@ export function SessionCreate() {
                     </p>
                 </div>
             </div>
-            <SessionForm
-                orgId={organization?.id ?? null}
-                workspaceName={workspaceName}
-            />
+            <SessionForm orgId={organization?.id ?? null} />
         </div>
     );
 }
@@ -346,7 +343,6 @@ export function SessionCreate() {
 export function SessionDetails({ edit = false }: { edit?: boolean }) {
     const { sessionId = "" } = useParams();
     const navigate = useNavigate();
-    const organization = useWorkspace((state) => state.organization);
     const [retry, setRetry] = useState(0);
     const [inviteOpen, setInviteOpen] = useState(false);
     const [createdInvitations, setCreatedInvitations] = useState<
@@ -530,13 +526,7 @@ export function SessionDetails({ edit = false }: { edit?: boolean }) {
 
                     {edit ? (
                         owner ? (
-                            <SessionForm
-                                key={session.id}
-                                session={session}
-                                workspaceName={
-                                    organization?.name ?? "Personal workspace"
-                                }
-                            />
+                            <SessionForm key={session.id} session={session} />
                         ) : (
                             <p className="error resource-state">
                                 Only the owner can edit this session.
