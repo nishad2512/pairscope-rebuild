@@ -39,7 +39,7 @@ export class InvitationController implements IInvitationController {
 
     async join(req: Request, res: Response): Promise<void> {
         const { token } = req.params;
-        const userId = req.user!.userId ?? null;
+        const userId = req.user?.userId;
         const key = req.headers["idempotency-key"] as string;
 
         if (!key) {
