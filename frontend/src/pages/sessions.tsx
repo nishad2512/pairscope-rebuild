@@ -320,13 +320,25 @@ export function SessionList() {
 
 export function SessionCreate() {
     const organization = useWorkspace((state) => state.organization);
+    const workspaceName = organization?.name ?? "Personal workspace";
     return (
         <div className="dashboard-content">
             <Link className="back-link" to="/sessions">
                 ← Sessions
             </Link>
-            <h1>Create session</h1>
-            <SessionForm orgId={organization?.id ?? null} />
+            <div className="page-heading editor-page-heading">
+                <div>
+                    <h1>Create session</h1>
+                    <p className="subtitle">
+                        Set up a collaboration or interview session in{" "}
+                        {workspaceName}.
+                    </p>
+                </div>
+            </div>
+            <SessionForm
+                orgId={organization?.id ?? null}
+                workspaceName={workspaceName}
+            />
         </div>
     );
 }
@@ -334,6 +346,7 @@ export function SessionCreate() {
 export function SessionDetails({ edit = false }: { edit?: boolean }) {
     const { sessionId = "" } = useParams();
     const navigate = useNavigate();
+    const organization = useWorkspace((state) => state.organization);
     const [retry, setRetry] = useState(0);
     const [inviteOpen, setInviteOpen] = useState(false);
     const [createdInvitations, setCreatedInvitations] = useState<
@@ -427,8 +440,11 @@ export function SessionDetails({ edit = false }: { edit?: boolean }) {
                 />
             )}
 
-            <Link className="back-link" to="/sessions">
-                ← Sessions
+            <Link
+                className="back-link"
+                to={edit && session ? `/sessions/${session.id}` : "/sessions"}
+            >
+                {edit && session ? "← Back to session" : "← Sessions"}
             </Link>
 
             {error ? (
@@ -514,7 +530,13 @@ export function SessionDetails({ edit = false }: { edit?: boolean }) {
 
                     {edit ? (
                         owner ? (
-                            <SessionForm key={session.id} session={session} />
+                            <SessionForm
+                                key={session.id}
+                                session={session}
+                                workspaceName={
+                                    organization?.name ?? "Personal workspace"
+                                }
+                            />
                         ) : (
                             <p className="error resource-state">
                                 Only the owner can edit this session.
