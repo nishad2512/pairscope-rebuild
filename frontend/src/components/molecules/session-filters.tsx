@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "../ui/button";
 import type { SessionStatus, SessionType } from "../../lib/workspace-api";
@@ -51,6 +52,7 @@ export function SessionFilters({
     filteredCount,
     onChange,
     onReset,
+    action,
 }: {
     filters: SessionFilterState;
     languages: string[];
@@ -58,6 +60,7 @@ export function SessionFilters({
     filteredCount: number;
     onChange: (patch: Partial<SessionFilterState>) => void;
     onReset: () => void;
+    action?: ReactNode;
 }) {
     const active = hasActiveSessionFilters(filters);
 
@@ -76,7 +79,7 @@ export function SessionFilters({
                         onChange={(event) =>
                             onChange({ search: event.target.value })
                         }
-                        placeholder="Search by title, description, or language…"
+                        placeholder="Search sessions…"
                         aria-label="Search sessions"
                     />
                     {filters.search && (
@@ -162,24 +165,22 @@ export function SessionFilters({
                         </select>
                     </label>
                 </div>
+                {action && <div className="filter-toolbar-action">{action}</div>}
             </div>
-            {(active || totalCount > 0) && (
+            {active && (
                 <div className="filter-toolbar-meta">
                     <span className="filter-count" role="status">
                         <SlidersHorizontal size={13} aria-hidden="true" />
-                        {active
-                            ? `${filteredCount} of ${totalCount} ${totalCount === 1 ? "session" : "sessions"} match`
-                            : `${totalCount} ${totalCount === 1 ? "session" : "sessions"} in this workspace`}
+                        {filteredCount} of {totalCount}{" "}
+                        {totalCount === 1 ? "session" : "sessions"} match
                     </span>
-                    {active && (
-                        <Button
-                            className="secondary filter-reset-btn"
-                            onClick={onReset}
-                        >
-                            <X size={14} aria-hidden="true" />
-                            Clear filters
-                        </Button>
-                    )}
+                    <Button
+                        className="secondary filter-reset-btn"
+                        onClick={onReset}
+                    >
+                        <X size={14} aria-hidden="true" />
+                        Clear filters
+                    </Button>
                 </div>
             )}
         </section>

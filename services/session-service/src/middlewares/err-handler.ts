@@ -36,8 +36,10 @@ const errHandler: ErrorRequestHandler = (error, _req, res, next) => {
         status = StatusCode.Unauthorized;
         message = "Invalid or expired token";
     }
-    if (status >= StatusCode.InternalServerError)
+    if (status >= StatusCode.InternalServerError) {
         console.error("Service request failed", failure.name || "UnknownError");
+        console.error(error);
+    }
     return res
         .status(status)
         .json(

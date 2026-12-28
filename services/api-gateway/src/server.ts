@@ -93,7 +93,7 @@ app.use("/api/sessions/join", optionalAuth);
 
 app.use(
     createProxyMiddleware({
-        target: process.env.SESSOIN_SERVICE_URL ?? "http://session-service:3002",
+        target: process.env.SESSION_SERVICE_URL ?? "http://session-service:3002",
         pathFilter: "/api/sessions/join",
         changeOrigin: true,
         pathRewrite: { "^/api": "" },
@@ -130,7 +130,7 @@ app.use("/api/sessions", verifyUser, requireRegister);
 
 app.use(
     createProxyMiddleware({
-        target: process.env.SESSOIN_SERVICE_URL ?? "http://session-service:3002",
+        target: process.env.SESSION_SERVICE_URL ?? "http://session-service:3002",
         pathFilter: "/api/sessions",
         changeOrigin: true,
         pathRewrite: { "^/api": "" },

@@ -204,115 +204,111 @@ export function SessionList() {
     );
     const isFiltering = hasActiveSessionFilters(filters);
 
+    const createButton = (
+        <Link to="/sessions/new" className="action">
+            <Plus size={17} aria-hidden="true" />
+            Create session
+        </Link>
+    );
+
     return (
-        <div className="dashboard-content">
-            <div className="page-heading">
-                <div>
-                    <h1>Sessions</h1>
-                    <p className="subtitle">
-                        Pairing sessions you’ve created in{" "}
-                        {organization?.name ?? "your personal workspace"}.
-                    </p>
-                </div>
-                <Link to="/sessions/new" className="action">
-                    <Plus size={17} aria-hidden="true" />
-                    Create session
-                </Link>
+        <div className="dashboard-content sessions-page">
+            <h1 className="sr-only">Sessions</h1>
+            <SessionFilters
+                filters={filters}
+                languages={languages}
+                totalCount={workspaceSessions.length}
+                filteredCount={filteredSessions.length}
+                onChange={updateFilters}
+                onReset={resetFilters}
+                action={createButton}
+            />
+
+            <div className="sessions-body">
+                {error ? (
+                    <div
+                        role="alert"
+                        className="resource-card resource-state error-panel"
+                    >
+                        <p className="error">{error}</p>
+                        <Button
+                            className="secondary"
+                            onClick={() => setRetry((value) => value + 1)}
+                        >
+                            Retry
+                        </Button>
+                    </div>
+                ) : !sessions ? (
+                    <div className="resource-grid sessions-grid" role="status">
+                        <span className="sr-only">Loading sessions…</span>
+                        {[1, 2, 3, 4, 5, 6].map((index) => (
+                            <div
+                                className="resource-card"
+                                aria-hidden="true"
+                                key={index}
+                            >
+                                <Skeleton className="h-5 w-1/3" />
+                                <Skeleton className="h-6 w-3/4" />
+                                <Skeleton className="h-4 w-1/2" />
+                            </div>
+                        ))}
+                    </div>
+                ) : workspaceSessions.length === 0 ? (
+                    <div className="resource-state resource-card empty-state-card">
+                        <Code2 size={24} aria-hidden="true" />
+                        <h2>No sessions yet</h2>
+                        <p>
+                            Create a collaboration or interview session to
+                            invite participants and start pairing.
+                        </p>
+                        <Link to="/sessions/new" className="action">
+                            <Plus size={16} aria-hidden="true" />
+                            Create your first session
+                        </Link>
+                    </div>
+                ) : paginatedSessions.length ? (
+                    <div className="resource-grid sessions-grid">
+                        {paginatedSessions.map((session) => (
+                            <SessionCard key={session.id} session={session} />
+                        ))}
+                    </div>
+                ) : (
+                    <div className="resource-state resource-card empty-state-card">
+                        <Code2 size={22} aria-hidden="true" />
+                        <h2>No matching sessions</h2>
+                        <p>
+                            {isFiltering
+                                ? "Try adjusting your search or clearing active filters."
+                                : "No sessions are available on this page."}
+                        </p>
+                        {isFiltering && (
+                            <Button
+                                className="secondary"
+                                onClick={() =>
+                                    updateFilters(defaultSessionFilters)
+                                }
+                            >
+                                Clear filters
+                            </Button>
+                        )}
+                    </div>
+                )}
             </div>
 
-            {error ? (
-                <div role="alert" className="resource-card resource-state error-panel">
-                    <p className="error">{error}</p>
-                    <Button
-                        className="secondary"
-                        onClick={() => setRetry((value) => value + 1)}
-                    >
-                        Retry
-                    </Button>
-                </div>
-            ) : !sessions ? (
-                <div className="resource-grid" role="status">
-                    <span className="sr-only">Loading sessions…</span>
-                    {[1, 2, 3, 4, 5, 6].map((index) => (
-                        <div
-                            className="resource-card"
-                            aria-hidden="true"
-                            key={index}
-                        >
-                            <Skeleton className="h-5 w-1/3" />
-                            <Skeleton className="h-6 w-3/4" />
-                            <Skeleton className="h-4 w-1/2" />
-                        </div>
-                    ))}
-                </div>
-            ) : workspaceSessions.length === 0 ? (
-                <div className="resource-state resource-card empty-state-card">
-                    <Code2 size={24} aria-hidden="true" />
-                    <h2>No sessions yet</h2>
-                    <p>
-                        Create a collaboration or interview session to invite
-                        participants and start pairing.
-                    </p>
-                    <Link to="/sessions/new" className="action">
-                        <Plus size={16} aria-hidden="true" />
-                        Create your first session
-                    </Link>
-                </div>
-            ) : (
-                <>
-                    <SessionFilters
-                        filters={filters}
-                        languages={languages}
-                        totalCount={workspaceSessions.length}
-                        filteredCount={filteredSessions.length}
-                        onChange={updateFilters}
-                        onReset={resetFilters}
+            {sessions && !error && filteredSessions.length > 0 && (
+                <div className="sessions-pagination-dock">
+                    <Pagination
+                        page={currentPage}
+                        pageSize={PAGE_SIZE}
+                        totalItems={filteredSessions.length}
+                        itemLabel={
+                            filteredSessions.length === 1
+                                ? "session"
+                                : "sessions"
+                        }
+                        onPageChange={changePage}
                     />
-
-                    {paginatedSessions.length ? (
-                        <>
-                            <div className="resource-grid sessions-grid">
-                                {paginatedSessions.map((session) => (
-                                    <SessionCard
-                                        key={session.id}
-                                        session={session}
-                                    />
-                                ))}
-                            </div>
-                            <Pagination
-                                page={currentPage}
-                                pageSize={PAGE_SIZE}
-                                totalItems={filteredSessions.length}
-                                itemLabel={
-                                    filteredSessions.length === 1
-                                        ? "session"
-                                        : "sessions"
-                                }
-                                onPageChange={changePage}
-                            />
-                        </>
-                    ) : (
-                        <div className="resource-state resource-card empty-state-card">
-                            <Code2 size={22} aria-hidden="true" />
-                            <h2>No matching sessions</h2>
-                            <p>
-                                {isFiltering
-                                    ? "Try adjusting your search or clearing active filters."
-                                    : "No sessions are available on this page."}
-                            </p>
-                            {isFiltering && (
-                                <Button
-                                    className="secondary"
-                                    onClick={() =>
-                                        updateFilters(defaultSessionFilters)
-                                    }
-                                >
-                                    Clear filters
-                                </Button>
-                            )}
-                        </div>
-                    )}
-                </>
+                </div>
             )}
         </div>
     );

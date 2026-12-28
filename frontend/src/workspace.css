@@ -347,6 +347,11 @@ button.picker-trigger {
     font-size: 12px;
     opacity: 0.82;
 }
+.workspace {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+}
 .workspace > header {
     min-height: 66px;
 }
@@ -1351,6 +1356,11 @@ button.picker-trigger {
     padding-top: 10px;
     background: var(--rail);
 }
+.workspace {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+}
 .workspace > header {
     position: sticky;
     top: 0;
@@ -1362,7 +1372,12 @@ button.picker-trigger {
     border-bottom: 1px solid var(--line);
 }
 @media (prefers-reduced-transparency: reduce) {
-    .workspace > header {
+    .workspace {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+}
+.workspace > header {
         background: var(--panel);
         backdrop-filter: none;
     }
@@ -1388,7 +1403,58 @@ button.picker-trigger {
     font-size: 14px;
 }
 .filter-toolbar {
-    margin-top: 18px;
+    margin-top: 0;
+}
+.filter-toolbar-action {
+    margin-left: auto;
+    flex: none;
+}
+.filter-toolbar-action .action {
+    min-height: 42px;
+    white-space: nowrap;
+}
+.sessions-page {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    padding-bottom: 0;
+}
+.sessions-body {
+    flex: 1 1 auto;
+    padding-bottom: 18px;
+}
+.sessions-pagination-dock {
+    position: sticky;
+    bottom: 0;
+    z-index: 9;
+    margin-top: auto;
+    margin-inline: calc(-1 * clamp(16px, 2.5vw, 28px));
+    padding: 12px clamp(16px, 2.5vw, 28px);
+    background: color-mix(in srgb, var(--canvas) 90%, transparent);
+    backdrop-filter: blur(12px) saturate(130%);
+    border-top: 1px solid var(--line);
+}
+.sessions-pagination-dock .pagination-bar {
+    margin-top: 0;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+}
+@media (prefers-reduced-transparency: reduce) {
+    .sessions-pagination-dock {
+        background: var(--canvas);
+        backdrop-filter: none;
+    }
+}
+@media (max-width: 620px) {
+    .filter-toolbar-action {
+        margin-left: 0;
+        width: 100%;
+    }
+    .filter-toolbar-action .action {
+        width: 100%;
+    }
 }
 .resource-grid {
     margin-top: 18px;
