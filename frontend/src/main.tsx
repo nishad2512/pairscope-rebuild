@@ -5,6 +5,7 @@ import AuthLayout from "./components/templates/auth-layout";
 import { AuthForm } from "./components/organisms/auth-form";
 import { UserManagement } from "./pages/user-management";
 import { SessionCreate, SessionDetails, SessionList } from "./pages/sessions";
+import { JoinSession } from "./pages/join-session";
 import { OrganizationSettings } from "./pages/organization-settings";
 import { Dashboard } from "./pages/dashboard";
 import { Workspace } from "./components/templates/workspace";
@@ -49,6 +50,7 @@ function App() {
             <Route path="/login" element={auth("login")} />
             <Route path="/signup" element={auth("signup")} />
             <Route path="/admin/login" element={auth("login", true)} />
+            <Route path="/join/:token" element={<JoinSession />} />
             <Route
                 element={
                     user ? (
